@@ -61,10 +61,10 @@ index 427ce8cfd6f63e5c7ec7b264b15ab4111b947729..72452d7e94fcbe53e7bf2e59786cc24d
      private Difficulty(final int value) {
          this.value = value;
 diff --git a/src/main/java/org/bukkit/Effect.java b/src/main/java/org/bukkit/Effect.java
-index b9483074574059666d9e3e218c3acefa2270df97..487c085e8f4ec8e075be530752392e9dd6edbf51 100644
+index 68acd5b1e2f82b2bc2ecffac1691c0b9370f8102..890950ec00286fd7bde1a8f1fad62e2c9060f198 100644
 --- a/src/main/java/org/bukkit/Effect.java
 +++ b/src/main/java/org/bukkit/Effect.java
-@@ -580,7 +580,7 @@ public enum Effect {
+@@ -596,7 +596,7 @@ public enum Effect {
      public static final Effect PARTICLES_EGG_CRACK = EGG_CRACK;
      //</editor-fold>
  

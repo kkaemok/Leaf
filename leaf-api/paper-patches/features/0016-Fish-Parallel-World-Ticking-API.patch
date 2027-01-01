@@ -16,10 +16,10 @@ With this approach only new methods are added into already existing Bukkit API, 
   get standarized.
 
 diff --git a/src/main/java/org/bukkit/Server.java b/src/main/java/org/bukkit/Server.java
-index 4f8e804557e002b80bf06b381691aeba3cfaeb80..d7e1b4d476c430f9f780972a19a029ab00b2c7c7 100644
+index 6ca85ad3d9fc55c686b631c6351d0956fb5f4616..cc579074f07a2a494cea4b684fcf4da8f6d1d191 100644
 --- a/src/main/java/org/bukkit/Server.java
 +++ b/src/main/java/org/bukkit/Server.java
-@@ -3033,4 +3033,15 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+@@ -2993,4 +2993,15 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
       */
      long getLastTickOversleepTime();
      // Gale end - YAPFA - last tick time - API
@@ -36,7 +36,7 @@ index 4f8e804557e002b80bf06b381691aeba3cfaeb80..d7e1b4d476c430f9f780972a19a029ab
 +    // Fish end - Parallel World Ticking API
  }
 diff --git a/src/main/java/org/bukkit/World.java b/src/main/java/org/bukkit/World.java
-index 74c9e764f0fea59087ecbfd1c082ce76a8c2a15a..bdab8d92d61e2894bcdf64d9fcbd63c4047e1b2f 100644
+index af9ab4c971dcc215a64cd384c9fb508b9f9d5f4a..d9545f916b30aaad88038eb7daf33b57930ff93a 100644
 --- a/src/main/java/org/bukkit/World.java
 +++ b/src/main/java/org/bukkit/World.java
 @@ -4897,6 +4897,25 @@ public interface World extends RegionAccessor, WorldInfo, PluginMessageRecipient

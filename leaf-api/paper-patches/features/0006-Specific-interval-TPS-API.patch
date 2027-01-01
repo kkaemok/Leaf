@@ -7,10 +7,10 @@ License: GPL-3.0-only (https://www.gnu.org/licenses/gpl-3.0.html)
 Gale - https://galemc.org
 
 diff --git a/src/main/java/org/bukkit/Bukkit.java b/src/main/java/org/bukkit/Bukkit.java
-index e6116a32c732eafa653fef661869f938feb0ad0a..c87dc45aab5facb55f8aa8a86ed9767fa62cdb53 100644
+index fee1fe9d8605be974700ee20f81123bad14340d6..ebfacc991721d522227a846ed6ad873a698a4dcb 100644
 --- a/src/main/java/org/bukkit/Bukkit.java
 +++ b/src/main/java/org/bukkit/Bukkit.java
-@@ -2514,6 +2514,35 @@ public final class Bukkit {
+@@ -2520,6 +2520,35 @@ public final class Bukkit {
          return server.getTPS();
      }
  
@@ -47,10 +47,10 @@ index e6116a32c732eafa653fef661869f938feb0ad0a..c87dc45aab5facb55f8aa8a86ed9767f
       * Get a sample of the servers last tick times (in nanos)
       *
 diff --git a/src/main/java/org/bukkit/Server.java b/src/main/java/org/bukkit/Server.java
-index 29edd88cb1c4055f90fd05c438263d2a6b619cbe..b6a511956bd62cd6f4e60b59444d81046fea7505 100644
+index fbe59d326f1ed2c835ee64250cc66e20ae2653f5..9af4b8b9a9e284464edbc45aedd476ac856a19d5 100644
 --- a/src/main/java/org/bukkit/Server.java
 +++ b/src/main/java/org/bukkit/Server.java
-@@ -2255,6 +2255,29 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+@@ -2261,6 +2261,29 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
       */
      public double @NotNull [] getTPS();
  

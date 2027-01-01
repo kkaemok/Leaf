@@ -9,12 +9,12 @@ Original project: https://github.com/Cryptite/Slice
 Co-authored-by: HaHaWTH <102713261+HaHaWTH@users.noreply.github.com>
 
 diff --git a/src/main/java/org/bukkit/entity/Player.java b/src/main/java/org/bukkit/entity/Player.java
-index ab4bf59af77f03eb074d7a4e13f3bb04aebf4f08..341757ab54cf06af1d99e43764ffd4ac2676eb32 100644
+index 29b4314f3ae4c1faf30734c35c8d778d9fbec3cd..2b02c44dd251dbf3e4f94a49fffea2dbb406a8f8 100644
 --- a/src/main/java/org/bukkit/entity/Player.java
 +++ b/src/main/java/org/bukkit/entity/Player.java
-@@ -3853,6 +3853,33 @@ public interface Player extends HumanEntity, Conversable, OfflinePlayer, PluginM
-      */
-     @Nullable String getClientBrandName();
+@@ -3865,6 +3865,33 @@ public interface Player extends HumanEntity, Conversable, OfflinePlayer, PluginM
+     @ApiStatus.Experimental
+     ModList getModList();
  
 +    /**
 +     * This abuses some of how Minecraft works and attempts to teleport a player to another world without

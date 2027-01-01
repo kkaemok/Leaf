@@ -37,10 +37,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 diff --git a/src/main/java/org/bukkit/entity/Player.java b/src/main/java/org/bukkit/entity/Player.java
-index c480557d2ecb4f37635826d41c7f72c6d25f6d65..ab4bf59af77f03eb074d7a4e13f3bb04aebf4f08 100644
+index 70a8b0651f318ff8d5544f6cd48174d66a308af3..29b4314f3ae4c1faf30734c35c8d778d9fbec3cd 100644
 --- a/src/main/java/org/bukkit/entity/Player.java
 +++ b/src/main/java/org/bukkit/entity/Player.java
-@@ -2202,6 +2202,16 @@ public interface Player extends HumanEntity, Conversable, OfflinePlayer, PluginM
+@@ -2204,6 +2204,16 @@ public interface Player extends HumanEntity, Conversable, OfflinePlayer, PluginM
      boolean listPlayer(Player other);
      // Paper end
  

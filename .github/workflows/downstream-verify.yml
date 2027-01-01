@@ -31,6 +31,14 @@ jobs:
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
       - run: python3 -B -m unittest discover -s scripts/upstreams
       - run: bash scripts/upstreams/replay.sh
+      - name: Recover missing Leaf metadata for QuantumLeaper 1.0.2
+        run: |
+          if grep -Fq 'id("cn.dreeam.leaper") version "1.0.2"' leaf-server/build.gradle.kts.patch &&
+             ! curl -fsS --max-time 20 https://maven.leafmc.one/snapshots/cn/dreeam/leaper/cn.dreeam.leaper.gradle.plugin/1.0.2/cn.dreeam.leaper.gradle.plugin-1.0.2.pom -o /dev/null; then
+            export GRADLE_USER_HOME="$RUNNER_TEMP/leaf-gradle"
+            bash scripts/upstreams/leaf-cache.sh
+            echo "GRADLE_USER_HOME=$GRADLE_USER_HOME" >> "$GITHUB_ENV"
+          fi
       - run: bash scripts/upstreams/verify.sh
       - uses: actions/upload-artifact@v7
         if: failure()

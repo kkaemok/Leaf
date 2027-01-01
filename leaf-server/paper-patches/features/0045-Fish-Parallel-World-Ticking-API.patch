@@ -16,10 +16,10 @@ With this approach only new methods are added into already existing Bukkit API, 
   get standarized.
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index 911dac04c9fb0f3d65d2fc120e54a1769b289467..79bf6c0e6afe92667ddb5ff3dcc2911190f79097 100644
+index 147992feee390df016d817516e5cd73eb2e098dc..51ac36c49787d920e81f9898b1bb6da5639ff837 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -3111,4 +3111,11 @@ public final class CraftServer implements Server {
+@@ -3008,4 +3008,11 @@ public final class CraftServer implements Server {
          return MinecraftServer.lastTickOversleepTime;
      }
      // Gale end - YAPFA - last tick time - API
@@ -32,10 +32,10 @@ index 911dac04c9fb0f3d65d2fc120e54a1769b289467..79bf6c0e6afe92667ddb5ff3dcc29111
 +    // Fish end - Parallel World Ticking API
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-index 63a7a32238b21a99ffd9001233719b9bddd9fcb4..172969fd6d5886790af057d03a14a41c3c1efbed 100644
+index 71a5a14b86667b993262ebee567fe95fa56d6626..007853327be7c3b3e9a82a6c79a4969e0d4e291d 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-@@ -2169,4 +2169,15 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -2155,4 +2155,15 @@ public class CraftWorld extends CraftRegionAccessor implements World {
          return POINTERS_SUPPLIER.view(this);
      }
      // Paper end

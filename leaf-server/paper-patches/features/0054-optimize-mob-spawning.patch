@@ -5,53 +5,45 @@ Subject: [PATCH] optimize mob spawning
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index 79bf6c0e6afe92667ddb5ff3dcc2911190f79097..1733c27af3809da88266cb73c2966af807a9a6a4 100644
+index 51ac36c49787d920e81f9898b1bb6da5639ff837..ae00855878372d592adf4a5e9179bcff13198620 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -268,7 +268,8 @@ public final class CraftServer implements Server {
+@@ -273,6 +273,7 @@ public final class CraftServer implements Server {
      private final EntityMetadataStore entityMetadata = new EntityMetadataStore();
      private final PlayerMetadataStore playerMetadata = new PlayerMetadataStore();
      private final WorldMetadataStore worldMetadata = new WorldMetadataStore();
--    private final Object2IntOpenHashMap<SpawnCategory> spawnCategoryLimit = new Object2IntOpenHashMap<>();
 +    private static final SpawnCategory[] SPAWN_CATEGORIES = SpawnCategory.values(); // Leaf - optimize mob spawning
-+    private final int[] spawnCategoryLimit = new int[SPAWN_CATEGORIES.length]; // Leaf - optimize mob spawning
      private File container;
      private WarningState warningState = WarningState.DEFAULT;
      public ApiVersion minimumAPI;
-@@ -461,6 +462,7 @@ public final class CraftServer implements Server {
-         this.saveCommandsConfig();
-         this.overrideAllCommandBlockCommands = this.commandsConfiguration.getStringList("command-block-overrides").contains("*");
-         this.ignoreVanillaPermissions = this.commandsConfiguration.getBoolean("ignore-vanilla-permissions");
-+        java.util.Arrays.fill(spawnCategoryLimit, -1); // Leaf - optimize mob spawning
-         this.overrideSpawnLimits();
-         console.autosavePeriod = this.configuration.getInt("ticks-per.autosave");
-         this.warningState = WarningState.value(this.configuration.getString("settings.deprecated-verbose"));
-@@ -492,9 +494,9 @@ public final class CraftServer implements Server {
-     }
- 
-     private void overrideSpawnLimits() {
--        for (SpawnCategory spawnCategory : SpawnCategory.values()) {
-+        for (SpawnCategory spawnCategory : SPAWN_CATEGORIES) { // Leaf - optimize mob spawning
-             if (CraftSpawnCategory.isValidForLimits(spawnCategory)) {
--                this.spawnCategoryLimit.put(spawnCategory, this.configuration.getInt(CraftSpawnCategory.getConfigNameSpawnLimit(spawnCategory)));
-+                this.spawnCategoryLimit[spawnCategory.ordinal()] = this.configuration.getInt(CraftSpawnCategory.getConfigNameSpawnLimit(spawnCategory)); // Leaf - optimize mob spawning
-             }
-         }
-     }
-@@ -2377,7 +2379,7 @@ public final class CraftServer implements Server {
-     }
- 
-     public int getSpawnLimitUnsafe(final SpawnCategory spawnCategory) {
--        return this.spawnCategoryLimit.getOrDefault(spawnCategory, -1);
-+        return this.spawnCategoryLimit[spawnCategory.ordinal()]; // Leaf - optimize mob spawning
+@@ -453,7 +454,7 @@ public final class CraftServer implements Server {
+         TicketType.PLUGIN_TYPE_TIMEOUT = config.chunkSystem.pluginLoadedChunkTimeout;
+         this.minimumAPI = ApiVersion.getOrCreateVersion(config.misc.minimumApi);
+         for (final ServerLevel world : this.console.getAllLevels()) {
+-            for (final SpawnCategory spawnCategory : SpawnCategory.values()) {
++            for (final SpawnCategory spawnCategory : SPAWN_CATEGORIES) { // Leaf - optimize mob spawning
+                 if (CraftSpawnCategory.isValidForLimits(spawnCategory)) {
+                     final MobCategory category = CraftSpawnCategory.toNMS(spawnCategory);
+                     world.ticksPerSpawnCategory.put(spawnCategory, world.paperConfig().entities.spawning.ticksPerSpawn.getInt(category));
+@@ -2289,8 +2290,12 @@ public final class CraftServer implements Server {
+     public int getSpawnLimit(SpawnCategory spawnCategory) {
+         Preconditions.checkArgument(spawnCategory != null, "SpawnCategory cannot be null");
+         Preconditions.checkArgument(CraftSpawnCategory.isValidForLimits(spawnCategory), "SpawnCategory." + spawnCategory + " does not have a spawn limit.");
++        return this.getSpawnLimitUnsafe(spawnCategory);
++    }
++
++    public int getSpawnLimitUnsafe(final SpawnCategory spawnCategory) {
+         final List<World> worlds = this.getWorlds();
+-        return worlds.isEmpty() ? -1 : worlds.get(0).getSpawnLimit(spawnCategory);
++        return worlds.isEmpty() ? -1 : ((CraftWorld) worlds.get(0)).getSpawnLimitUnsafe(spawnCategory); // Leaf - optimize mob spawning
      }
  
      @Override
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-index 172969fd6d5886790af057d03a14a41c3c1efbed..5b93179b12bf29c76c8ae130c4a49ec4730d19fe 100644
+index 007853327be7c3b3e9a82a6c79a4969e0d4e291d..c47201e4dc31dd5be4977de188399515549930ac 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-@@ -178,7 +178,8 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -179,7 +179,8 @@ public class CraftWorld extends CraftRegionAccessor implements World {
      private final @Nullable BiomeProvider biomeProvider;
      private final List<BlockPopulator> populators = new ArrayList<>();
      private final BlockMetadataStore blockMetadata = new BlockMetadataStore(this);
@@ -61,27 +53,26 @@ index 172969fd6d5886790af057d03a14a41c3c1efbed..5b93179b12bf29c76c8ae130c4a49ec4
      private final ServerLevel world;
      private final NamespacedKey key;
      private final Environment environment;
-@@ -308,8 +309,9 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -302,7 +303,8 @@ public class CraftWorld extends CraftRegionAccessor implements World {
          this.biomeProvider = biomeProvider;
  
          this.environment = environment;
-+        Arrays.fill(spawnCategoryLimit, -1); // Leaf - optimize mob spawning
-         // Paper start - per world spawn limits
 -        for (SpawnCategory spawnCategory : SpawnCategory.values()) {
++        Arrays.fill(spawnCategoryLimit, -1); // Leaf - optimize mob spawning
 +        for (SpawnCategory spawnCategory : SPAWN_CATEGORIES) { // Leaf - optimize mob spawning
              if (CraftSpawnCategory.isValidForLimits(spawnCategory)) {
                  setSpawnLimit(spawnCategory, this.world.paperConfig().entities.spawning.spawnLimits.getInt(CraftSpawnCategory.toNMS(spawnCategory)));
              }
-@@ -1605,7 +1607,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -1588,7 +1590,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
      }
  
      public final int getSpawnLimitUnsafe(final SpawnCategory spawnCategory) {
--        int limit = this.spawnCategoryLimit.getOrDefault(spawnCategory, -1);
-+        int limit = this.spawnCategoryLimit[spawnCategory.ordinal()]; // Leaf - optimize mob spawning
-         if (limit < 0) {
-             limit = this.server.getSpawnLimitUnsafe(spawnCategory);
+-        final int limit = this.spawnCategoryLimit.getOrDefault(spawnCategory, -1);
++        final int limit = this.spawnCategoryLimit[spawnCategory.ordinal()]; // Leaf - optimize mob spawning
+         if (limit >= 0) {
+             return limit;
          }
-@@ -1617,7 +1619,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -1603,7 +1605,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
          Preconditions.checkArgument(spawnCategory != null, "SpawnCategory cannot be null");
          Preconditions.checkArgument(CraftSpawnCategory.isValidForLimits(spawnCategory), "SpawnCategory.%s are not supported", spawnCategory);
  
@@ -91,10 +82,10 @@ index 172969fd6d5886790af057d03a14a41c3c1efbed..5b93179b12bf29c76c8ae130c4a49ec4
  
      @Override
 diff --git a/src/main/java/org/bukkit/craftbukkit/generator/CustomChunkGenerator.java b/src/main/java/org/bukkit/craftbukkit/generator/CustomChunkGenerator.java
-index 025e51b6bd480f41e5e1e567fae56d01fb527c8b..3b77bd1419767ea00fed167bbd51080262535bed 100644
+index 0f58451a8447c457cebb5159b4de0e0475b66fcf..12ef212c8b1139bef38b0d9fcca1448ab4876fb0 100644
 --- a/src/main/java/org/bukkit/craftbukkit/generator/CustomChunkGenerator.java
 +++ b/src/main/java/org/bukkit/craftbukkit/generator/CustomChunkGenerator.java
-@@ -332,6 +332,13 @@ public class CustomChunkGenerator extends InternalChunkGenerator {
+@@ -322,6 +322,13 @@ public class CustomChunkGenerator extends InternalChunkGenerator {
          return this.delegate.getMobsAt(level, structureManager, mobCategory, pos);
      }
  

@@ -5,10 +5,10 @@ Subject: [PATCH] Including 5s in getTPS()
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index 8215d8dfccc571a646518c6ae315c8e514bd8145..967ff15225cd48418046af44da9a91d0abbd1dea 100644
+index 58eb4bef59cce8d3c50ca01f2768883bb6b2f59e..e5611f41d88dbce828ff5684682cdc976ea6ad69 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -2840,6 +2840,7 @@ public final class CraftServer implements Server {
+@@ -2732,6 +2732,7 @@ public final class CraftServer implements Server {
  
      @Override
      public double[] getTPS() {

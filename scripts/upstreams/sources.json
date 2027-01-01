@@ -1,0 +1,199 @@
+{
+  "airplane": {
+    "repo": "TECHNOVE/Airplane",
+    "observed": "af3563c98bdd8b27123e3a656de261ed96652b3e"
+  },
+  "airplane-experimental": {
+    "repo": "TECHNOVE/Airplane-Experimental",
+    "observed": "5de82b1f3322729459f5693224d7207d1906b658"
+  },
+  "akarin": {
+    "repo": "Akarin-project/Akarin",
+    "observed": "b7527d1dba963f02e17d0612586b2886b33d9ec5"
+  },
+  "c2me-fabric": {
+    "repo": "RelativityMC/C2ME-fabric",
+    "observed": "8fbc6350a646f5d8de3deb74893884f0a6f86142"
+  },
+  "caffeine": {
+    "repo": "ben-manes/caffeine",
+    "observed": "061f82c4baaf07f0469139e81fccb61800d626b2"
+  },
+  "canvas": {
+    "repo": "CraftCanvasMC/Canvas",
+    "observed": "e4f3966bda6145f119be9c0fdb5b425807dbc77d"
+  },
+  "carpet-fixes": {
+    "repo": "fxmorin/carpet-fixes",
+    "observed": "f81ce94b58719bf20245a438173ca42723ae4a37"
+  },
+  "dionysus": {
+    "repo": "nopjmp/Dionysus",
+    "observed": "b5c71b62f6f1f555b22bd52f5751e33be4690b6e"
+  },
+  "empirecraft": {
+    "repo": "starlis/empirecraft",
+    "observed": "8c35851b299587dabf4e74c04c0f601504445f6f"
+  },
+  "fish": {
+    "repo": "Biquaternions/Fish",
+    "observed": "6184435de11413e49b7f304083554b98e7e21aa5"
+  },
+  "gale": {
+    "repo": "GaleMC/Gale",
+    "observed": "fdf4f09c703de6ee74faaa172f1336a6b2b8289a"
+  },
+  "hydrinity": {
+    "repo": "duplexsystem/Hydrinity",
+    "observed": "95e5d177e9f9074167ec97985634cd228bdd9ec5"
+  },
+  "jettpack": {
+    "repo": "Titaniumtown/JettPack",
+    "host": "gitlab.com",
+    "observed": "6fd037c4507363ea0c35b4cb9727a1b2c33242b9"
+  },
+  "kaiiju": {
+    "repo": "KaiijuMC/Kaiiju",
+    "observed": "c2b7aec8f7b418a39a2ec408e6411e6f752379da"
+  },
+  "keyi": {
+    "repo": "KeYiMC/KeYi",
+    "observed": null
+  },
+  "keyi-mt": {
+    "repo": "MC-Multithreading-Lab/KeYi-MT",
+    "observed": null
+  },
+  "keyibackup": {
+    "repo": "MikuMC/KeYiBackup",
+    "observed": "c8289e0f2fa71187e44d4c227d5da2d88e1373ce"
+  },
+  "leaf": {
+    "repo": "Winds-Studio/Leaf",
+    "revision": "dd68f94b2bf3a5d5de36597a34c6b494364e668d"
+  },
+  "leaf-gale": {
+    "repo": "Dreeam-qwq/Gale",
+    "observed": "231bf608720dfecd9bd68f2ed40940e6c6ace7ef"
+  },
+  "leaf-mirai": {
+    "repo": "Dreeam-qwq/Mirai",
+    "observed": "d7a2c6d3487598b781d2dbec9dbb0ea53a74c9d9"
+  },
+  "leaves": {
+    "repo": "LeavesMC/Leaves",
+    "observed": "9dae96bae99361a60413e1a05b5b9cee187931c9"
+  },
+  "leaves_fork": {
+    "repo": "Lumine1909/Leaves_Fork",
+    "observed": "f7b69b3b2140875c3c05e8db0f4e767aef74e83e"
+  },
+  "lithium": {
+    "repo": "CaffeineMC/lithium",
+    "observed": "fbfec7183add28abc45f90f8a28e3685ca8c72ec"
+  },
+  "luminol": {
+    "repo": "LuminolMC/Luminol",
+    "observed": null
+  },
+  "matter": {
+    "repo": "plasmoapp/matter",
+    "observed": "705a266cc014a9043dc824d87af013974cadb3e7"
+  },
+  "mirai": {
+    "repo": "etil2jz/Mirai",
+    "observed": "e0a26d709a0e8fa0ebad8bf4e6fd1fcacc17295f"
+  },
+  "moonrise": {
+    "repo": "Tuinity/Moonrise",
+    "observed": "137501be6ca0ef35643e8159950a4fcf32f24411"
+  },
+  "multipaper": {
+    "repo": "MultiPaper/MultiPaper",
+    "observed": "7af143b66299c68a50a7dce3997214ac5cb39c9a"
+  },
+  "nitori": {
+    "repo": "Gensokyo-Reimagined/Nitori",
+    "observed": "60bbe3b71087dad71481b66c62e4d828ac06c50f"
+  },
+  "original-hydrinity": {
+    "repo": "Hydrinity/Hydrinity",
+    "observed": null
+  },
+  "paper": {
+    "repo": "PaperMC/Paper",
+    "branch": "main"
+  },
+  "parchment": {
+    "repo": "ProjectEdenGG/Parchment",
+    "observed": "c018d91b2945117a5ce3e50311b85fb0d9d4b266"
+  },
+  "patina": {
+    "repo": "PatinaMC/Patina",
+    "observed": "a5d0ef5a73ba087af110c9f6dec1d6b87dd7b5c1"
+  },
+  "petal": {
+    "repo": "Bloom-host/Petal",
+    "observed": "cc691540fb48240f38b376f3d94c8b0db2b60d99"
+  },
+  "plazmabukkit": {
+    "repo": "PlazmaMC/PlazmaBukkit",
+    "observed": "9d17f39b37dbfecbdca28d64cd93c0a8585fa20c"
+  },
+  "pluto": {
+    "repo": "Yive/Pluto",
+    "observed": "bfc5001b2234f1a98da76a16aca8dcbded395c1c"
+  },
+  "polpot": {
+    "repo": "HaHaWTH/Polpot",
+    "observed": null
+  },
+  "pufferfish": {
+    "repo": "pufferfish-gg/Pufferfish",
+    "observed": "b98b265dae06fd59805c8811ea14f92b078e07a1"
+  },
+  "purpur": {
+    "repo": "PurpurMC/Purpur",
+    "revision": "f819952d96ff5fa5304ddcd0a15616a0bfb58174"
+  },
+  "railoptimization": {
+    "repo": "FxMorin/RailOptimization",
+    "observed": "52ca530bfbf7d0d06f421006b161e47f17007a4b"
+  },
+  "raytrace-antixray-spigot-sdk": {
+    "repo": "Imanity-Software/raytrace-antixray-spigot-sdk",
+    "observed": "f51e089b451125f5d2df72fb9005ab6307de1eea"
+  },
+  "sakura": {
+    "repo": "Samsuik/Sakura",
+    "observed": "2de5f3416161d185c8b13af29bd3c651ef3c90de"
+  },
+  "sepals": {
+    "repo": "cao-awa/Sepals",
+    "observed": "4100f7c2c1129524f70123516f79bd22422aff2a"
+  },
+  "slice": {
+    "repo": "Cryptite/Slice",
+    "observed": "e3c907b800804aa5b2b3bedac9fc18da9e72b9b0"
+  },
+  "sparklypaper": {
+    "repo": "SparklyPower/SparklyPaper",
+    "observed": "e10238b2fe7a6d4c065a29c5b7a857420d3a4434"
+  },
+  "sportpaper": {
+    "repo": "Electroid/SportPaper",
+    "observed": "2da4f5103d629983b8987d27150bc2f43075ac67"
+  },
+  "velocity": {
+    "repo": "PaperMC/Velocity",
+    "observed": "e1dd10a395fbdc6b5f0b9335472167bff90383ff"
+  },
+  "vmp-fabric": {
+    "repo": "RelativityMC/VMP-fabric",
+    "observed": "894ac023b8f3dd1ac9e44bea6e1beced6bf8453e"
+  },
+  "yapfa": {
+    "repo": "tr7zw/YAPFA",
+    "observed": "907da28e4c4b9dbf743ceb5cff7df5df31f0e9a8"
+  }
+}

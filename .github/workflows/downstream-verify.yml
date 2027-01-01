@@ -1,7 +1,7 @@
 name: Verify downstream
 on:
   push:
-    branches: ['port/**', 'maintenance/**']
+    branches: ['port/**', 'maintenance/**', 'fix/baseline-tests']
   pull_request:
   workflow_dispatch:
   workflow_call:
@@ -30,6 +30,7 @@ jobs:
           git config --global user.name 'github-actions[bot]'
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
       - run: python3 -B -m unittest discover -s scripts/upstreams
+      - run: bash scripts/upstreams/replay.sh
       - run: bash scripts/upstreams/verify.sh
       - uses: actions/upload-artifact@v7
         if: failure()

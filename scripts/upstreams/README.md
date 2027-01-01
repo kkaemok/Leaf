@@ -43,3 +43,17 @@ After review, the workflow files must be present on the default branch for sched
 The scan runs weekly on Monday at 04:23 UTC or via **Check upstreams**. Each changed source gets its own job. Incompatible versions and application conflicts fail before pushing. Inspect the run summary, prepare output, and source-comparisons artifact. A compatible candidate opens one draft PR per revision. The write job never executes the proposed build. Verification checks out the exact commit with read-only permissions because a bot push may not trigger another workflow. Existing review branches are left alone. If PR creation fails after push, open the draft from that branch and rerun verification manually. Close or supersede obsolete drafts explicitly. Always recheck after edits and after another upstream lands.
 
 Run `python3 -B -m unittest discover -s scripts/upstreams` for local fixtures. Run `bash scripts/upstreams/replay.sh` with full Leaf history to replay #1027 once cleanly and once with an intentional add/add conflict. Both must pass. These tests exercise Git and provenance handling only.
+
+## Missing Maven metadata
+
+If the Leaf repository returns HTTP 502 for QuantumLeaper 1.0.2, ConfigurationMaster or the pinned spark POMs, use the following optional recovery in a **new**, dedicated Gradle home. Keep the same environment for the build. It checks JAR hashes against Leaf 26.3 build 52 and builds the launcher and Gradle plugin at the upstream 1.0.2 source revision into that private cache. It uses artifact-only resolution for the three libraries, so normal POM-based resolution remains the preferred clean-build check. Revalidate the hashes, dependency graph and launcher version before using it with other pins. It never uploads a package.
+
+```sh
+export GRADLE_USER_HOME="$HOME/.gradle-leaf-recovery"
+bash scripts/upstreams/leaf-cache.sh
+bash scripts/upstreams/verify.sh
+```
+
+## Local runtime smoke test
+
+Only after accepting the Minecraft EULA, use a fresh disposable directory containing your authorized `eula.txt`. Keep the server bound to loopback. Run `python3 scripts/upstreams/smoke.py /absolute/path/to/server.jar /absolute/path/to/directory 26.4.1`. The script creates server.properties exclusively and uses port 25580 unless you pass `--port`. It waits for startup, probes Java status, writes a scoreboard marker, flushes, stops, starts again, reads the marker and stops. Inspect first.log and second.log for exceptions. A successful status ping does not test login, proxy forwarding, chunk behavior or plugin compatibility.

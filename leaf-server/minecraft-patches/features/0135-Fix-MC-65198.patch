@@ -1,0 +1,62 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: HaHaWTH <fsjk947@gmail.com>
+Date: Wed, 13 Mar 2024 03:33:08 +0800
+Subject: [PATCH] Fix MC-65198
+
+Related MC issue: https://bugs.mojang.com/browse/MC/issues/MC-65198
+
+diff --git a/net/minecraft/world/inventory/ItemCombinerMenu.java b/net/minecraft/world/inventory/ItemCombinerMenu.java
+index 6453f6bf5b1e3d2414c869f056e8dd30b7c179fe..3301ccefcf3aa2f91a1879e6f3e2c9f9ef681e8c 100644
+--- a/net/minecraft/world/inventory/ItemCombinerMenu.java
++++ b/net/minecraft/world/inventory/ItemCombinerMenu.java
+@@ -130,6 +130,7 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
+         if (slot != null && slot.hasItem()) {
+             ItemStack stack = slot.getItem();
+             clicked = stack.copy();
++            ItemStack clickedCopy = clicked.copy(); // Leaf - Fix MC-65198
+             int inventorySlotStart = this.getInventorySlotStart();
+             int useRowSlotEnd = this.getUseRowEnd();
+             if (slotIndex == this.getResultSlot()) {
+@@ -167,7 +168,7 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
+             }
+ 
+             this.activeQuickItem = clicked; // Purpur - Anvil API
+-            slot.onTake(player, stack);
++            slot.onTake(player, clickedCopy); // Leaf - Fix MC-65198
+             this.activeQuickItem = null; // Purpur - Anvil API
+         }
+ 
+diff --git a/net/minecraft/world/inventory/ResultSlot.java b/net/minecraft/world/inventory/ResultSlot.java
+index f93555ba800f3ca8278dffeefb09d4813af031b0..5f52198a2c270b679e47f4d33525f851db028849 100644
+--- a/net/minecraft/world/inventory/ResultSlot.java
++++ b/net/minecraft/world/inventory/ResultSlot.java
+@@ -62,7 +62,7 @@ public class ResultSlot extends Slot {
+     @Override
+     protected void checkTakeAchievements(final ItemStack carried) {
+         if (this.removeCount > 0) {
+-            carried.onCraftedBy(this.player, this.removeCount);
++            carried.onCraftedBy(this.player, carried.getCount()); // Leaf - Fix MC-65198
+         }
+ 
+         if (this.container instanceof RecipeCraftingHolder recipeCraftingHolder) {
+diff --git a/net/minecraft/world/inventory/StonecutterMenu.java b/net/minecraft/world/inventory/StonecutterMenu.java
+index eecea521107f65cfc844de3799549df5cbaff988..2d7bdc6bb94c113df42251e95ca15413e434ab5f 100644
+--- a/net/minecraft/world/inventory/StonecutterMenu.java
++++ b/net/minecraft/world/inventory/StonecutterMenu.java
+@@ -239,6 +239,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
+             ItemStack stack = slot.getItem();
+             Item item = stack.getItem();
+             clicked = stack.copy();
++            ItemStack clickedCopy = clicked.copy(); // Leaf - Fix MC-65198
+             if (slotIndex == 1) {
+                 item.onCraftedBy(stack, player);
+                 if (!this.moveItemStackTo(stack, 2, 38, true)) {
+@@ -271,7 +272,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
+                 return ItemStack.EMPTY;
+             }
+ 
+-            slot.onTake(player, stack);
++            slot.onTake(player, clickedCopy); // Leaf - Fix MC-65198
+             if (slotIndex == 1) {
+                 player.drop(stack, false, Prediction.PREDICTED);
+             }

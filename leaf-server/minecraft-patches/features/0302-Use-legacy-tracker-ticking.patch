@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alexandra-Myers <bia416cat@gmail.com>
+Date: Tue, 23 Sep 2025 21:10:20 -0400
+Subject: [PATCH] Use legacy tracker ticking
+
+Original license: GPL-3.0-only
+Original project: https://github.com/PaperMC/Paper
+Paper pull request: https://github.com/PaperMC/Paper/pull/13094
+
+Related MC issue: https://mojira.dev/MC-297196
+
+diff --git a/net/minecraft/server/level/ServerChunkCache.java b/net/minecraft/server/level/ServerChunkCache.java
+index 96b21e361557283fa3dc0aa62068aa25b9824b0f..9045455b314a37b10183ae9518e347490a267f88 100644
+--- a/net/minecraft/server/level/ServerChunkCache.java
++++ b/net/minecraft/server/level/ServerChunkCache.java
+@@ -533,7 +533,7 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+         if (tickChunks) {
+             ((ca.spottedleaf.moonrise.patches.chunk_system.level.ChunkSystemServerLevel)this.level).moonrise$getPlayerChunkLoader().tick(); // Paper - rewrite chunk system
+             this.tickChunks();
+-            this.chunkMap.tick();
++            if (!org.dreeam.leaf.config.modules.gameplay.Knockback.useLegacyTrackerTicking) this.chunkMap.tick(); // Leaf - Use legacy tracker ticking
+         }
+ 
+         profiler.popPush("unload");
+diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
+index 721de005c828593d4e6a4e6d045ce6b75e88e351..1630165a7a3aed7ff68eb0266c462c0ba5faa0d3 100644
+--- a/net/minecraft/server/level/ServerLevel.java
++++ b/net/minecraft/server/level/ServerLevel.java
+@@ -1021,6 +1021,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+         profiler.popPush("entityTracking");
+         this.getChunkSource().chunkMap.sendEntityChanges();
+         profiler.pop();
++        if (org.dreeam.leaf.config.modules.gameplay.Knockback.useLegacyTrackerTicking) this.getChunkSource().chunkMap.tick(); // Leaf - Use legacy tracker ticking
+         profiler.push("debugSynchronizers");
+         if (this.debugSynchronizers.hasAnySubscriberFor(DebugSubscriptions.NEIGHBOR_UPDATES)) {
+             this.neighborUpdater

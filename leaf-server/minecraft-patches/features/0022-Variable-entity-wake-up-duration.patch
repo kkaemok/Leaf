@@ -9,33 +9,33 @@ Gale - https://galemc.org
 Co-authored-by: MrlingXD <90316914+wling-art@users.noreply.github.com>
 
 diff --git a/io/papermc/paper/entity/activation/ActivationRange.java b/io/papermc/paper/entity/activation/ActivationRange.java
-index db127a30400045d3fe5672464f2ff706efa49031..690b926640a805983b1de90ecb53efb5828c63a5 100644
+index 699783e23a2cb71dcf4dab517556aa863dd37fdf..7be8951b97f59d90459c7734cd210ed60248e202 100644
 --- a/io/papermc/paper/entity/activation/ActivationRange.java
 +++ b/io/papermc/paper/entity/activation/ActivationRange.java
-@@ -60,27 +60,39 @@ public final class ActivationRange {
+@@ -59,27 +59,39 @@ public final class ActivationRange {
          if (entity.activationType == ActivationType.VILLAGER) {
-             if (inactiveFor > config.wakeUpInactiveVillagersEvery && world.wakeupInactiveRemainingVillagers > 0) {
+             if (inactiveFor > config.entities.activationRange.wakeUpInactive.villagersEvery && world.wakeupInactiveRemainingVillagers > 0) {
                  world.wakeupInactiveRemainingVillagers--;
--                return config.wakeUpInactiveVillagersFor;
-+                return getWakeUpDurationWithVariance(entity, config.wakeUpInactiveVillagersFor); // Gale - variable entity wake-up duration
+-                return config.entities.activationRange.wakeUpInactive.villagersFor;
++                return getWakeUpDurationWithVariance(entity, config.entities.activationRange.wakeUpInactive.villagersFor); // Gale - variable entity wake-up duration
              }
          } else if (entity.activationType == ActivationType.ANIMAL) {
-             if (inactiveFor > config.wakeUpInactiveAnimalsEvery && world.wakeupInactiveRemainingAnimals > 0) {
+             if (inactiveFor > config.entities.activationRange.wakeUpInactive.animalsEvery && world.wakeupInactiveRemainingAnimals > 0) {
                  world.wakeupInactiveRemainingAnimals--;
--                return config.wakeUpInactiveAnimalsFor;
-+                return getWakeUpDurationWithVariance(entity, config.wakeUpInactiveAnimalsFor); // Gale - variable entity wake-up duration
+-                return config.entities.activationRange.wakeUpInactive.animalsFor;
++                return getWakeUpDurationWithVariance(entity, config.entities.activationRange.wakeUpInactive.animalsFor); // Gale - variable entity wake-up duration
              }
          } else if (entity.activationType == ActivationType.FLYING_MONSTER) {
-             if (inactiveFor > config.wakeUpInactiveFlyingEvery && world.wakeupInactiveRemainingFlying > 0) {
+             if (inactiveFor > config.entities.activationRange.wakeUpInactive.flyingMonstersEvery && world.wakeupInactiveRemainingFlying > 0) {
                  world.wakeupInactiveRemainingFlying--;
--                return config.wakeUpInactiveFlyingFor;
-+                return getWakeUpDurationWithVariance(entity, config.wakeUpInactiveFlyingFor); // Gale - variable entity wake-up duration
+-                return config.entities.activationRange.wakeUpInactive.flyingMonstersFor;
++                return getWakeUpDurationWithVariance(entity, config.entities.activationRange.wakeUpInactive.flyingMonstersFor); // Gale - variable entity wake-up duration
              }
          } else if (entity.activationType == ActivationType.MONSTER || entity.activationType == ActivationType.RAIDER) {
-             if (inactiveFor > config.wakeUpInactiveMonstersEvery && world.wakeupInactiveRemainingMonsters > 0) {
+             if (inactiveFor > config.entities.activationRange.wakeUpInactive.monstersEvery && world.wakeupInactiveRemainingMonsters > 0) {
                  world.wakeupInactiveRemainingMonsters--;
--                return config.wakeUpInactiveMonstersFor;
-+                return getWakeUpDurationWithVariance(entity, config.wakeUpInactiveMonstersFor); // Gale - variable entity wake-up duration
+-                return config.entities.activationRange.wakeUpInactive.monstersFor;
++                return getWakeUpDurationWithVariance(entity, config.entities.activationRange.wakeUpInactive.monstersFor); // Gale - variable entity wake-up duration
              }
          }
          return -1;

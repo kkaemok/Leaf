@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dreeam <61569423+Dreeam-qwq@users.noreply.github.com>
+Date: Tue, 17 Sep 2024 02:35:13 -0400
+Subject: [PATCH] Replace Entity active effects map with optimized collection
+
+
+diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
+index ce1443b9dbc3fd779c5cb25498cf747058a6999f..a0d2f75a06dbe291b23a624bb8abe13a8971d239 100644
+--- a/net/minecraft/world/entity/LivingEntity.java
++++ b/net/minecraft/world/entity/LivingEntity.java
+@@ -1022,14 +1022,15 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+     private void updateSynchronizedMobEffectParticles() {
+         // Leaf start - Remove stream in entity visible effects filter
+         List<ParticleOptions> visibleEffectParticles = new java.util.ArrayList<>();
+-        for (MobEffectInstance effect : this.activeEffects.values()) {
++        final Collection<MobEffectInstance> effectsValues = this.activeEffects.values(); // Leaf - Replace Entity active effects map with optimized collection
++        for (MobEffectInstance effect : effectsValues) { // Leaf - Replace Entity active effects map with optimized collection
+             if (effect.isVisible()) {
+                 visibleEffectParticles.add(effect.getParticleOptions());
+             }
+         }
+         // Leaf end - Remove stream in entity visible effects filter
+         this.entityData.set(DATA_EFFECT_PARTICLES, visibleEffectParticles);
+-        this.entityData.set(DATA_EFFECT_AMBIENCE_ID, areAllEffectsAmbient(this.activeEffects.values()));
++        this.entityData.set(DATA_EFFECT_AMBIENCE_ID, areAllEffectsAmbient(effectsValues)); // Leaf - Replace Entity active effects map with optimized collection
+     }
+ 
+     private void updateGlowingStatus() {

@@ -1,0 +1,76 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: hayanesuru <hayanesuru@outlook.jp>
+Date: Tue, 3 Jun 2025 15:20:40 +0900
+Subject: [PATCH] cache biome for mob spawning and advancements
+
+
+diff --git a/net/minecraft/advancements/predicates/LocationPredicate.java b/net/minecraft/advancements/predicates/LocationPredicate.java
+index 55d148ca13057adf7b5ecbac463e00c44c94cf31..f337ee5640c558b4755e7b05d4be7252d5f3a180 100644
+--- a/net/minecraft/advancements/predicates/LocationPredicate.java
++++ b/net/minecraft/advancements/predicates/LocationPredicate.java
+@@ -52,7 +52,7 @@ public record LocationPredicate(
+ 
+         BlockPos pos = BlockPos.containing(x, y, z);
+         boolean loaded = level.isLoaded(pos);
+-        return (!this.biomes.isPresent() || loaded && this.biomes.get().contains(level.getBiome(pos)))
++        return (!this.biomes.isPresent() || loaded && this.biomes.get().contains(org.dreeam.leaf.config.modules.opt.OptimizeBiome.advancement ? level.getBiomeCached(null, pos) : level.getBiome(pos))) // Leaf - cache getBiome
+             && (!this.structures.isPresent() || loaded && level.structureManager().getStructureWithPieceAt(pos, this.structures.get()) != null)
+             && (!this.smokey.isPresent() || loaded && this.smokey.get() == CampfireBlock.isSmokeyPos(level, pos))
+             && (!this.light.isPresent() || this.light.get().matches(level, pos))
+diff --git a/net/minecraft/world/level/LevelReader.java b/net/minecraft/world/level/LevelReader.java
+index 41867cbb4449aaaeb99f6e1d3f1237cded6c4852..19daf560b63d15b86153e0903d056435e74dd81f 100644
+--- a/net/minecraft/world/level/LevelReader.java
++++ b/net/minecraft/world/level/LevelReader.java
+@@ -67,6 +67,19 @@ public interface LevelReader extends BlockAndLightGetter, CollisionGetter, Signa
+ 
+     int getSkyDarken();
+ 
++    // Leaf start - cache getBiome
++    default Holder<Biome> getBiomeCached(final net.minecraft.world.level.chunk.@Nullable LevelChunk chunk, final BlockPos pos) {
++        if (org.dreeam.leaf.config.modules.opt.OptimizeBiome.enabled) {
++            final ChunkAccess cached = chunk != null && chunk.locX == pos.getX() >> 4 && chunk.locZ == pos.getZ() >> 4
++                ? chunk : this.getChunkIfLoadedImmediately(pos);
++            if (cached != null && cached.getPersistedStatus().isOrAfter(ChunkStatus.BIOMES)) {
++                return cached.getBiome(pos);
++            }
++        }
++        return this.getBiome(pos);
++    }
++    // Leaf end - cache getBiome
++
+     default Stream<BlockState> getBlockStatesIfLoaded(final AABB box) {
+         int x0 = Mth.floor(box.minX);
+         int x1 = Mth.floor(box.maxX);
+diff --git a/net/minecraft/world/level/NaturalSpawner.java b/net/minecraft/world/level/NaturalSpawner.java
+index baaac54d993e7a27bc01b121ed11be791935d4cc..55579e8f0608db4c0534ede27f4cbebc632563d0 100644
+--- a/net/minecraft/world/level/NaturalSpawner.java
++++ b/net/minecraft/world/level/NaturalSpawner.java
+@@ -548,7 +548,7 @@ public final class NaturalSpawner {
+         final RandomSource random,
+         final BlockPos pos
+     ) {
+-        Holder<Biome> biome = level.getBiome(pos);
++        Holder<Biome> biome = org.dreeam.leaf.config.modules.opt.OptimizeBiome.mobSpawn ? level.getBiomeCached(null, pos) : level.getBiome(pos); // Leaf - cache getBiome
+         return mobCategory == MobCategory.WATER_AMBIENT && biome.is(BiomeTags.REDUCED_WATER_AMBIENT_SPAWNS) && random.nextFloat() < 0.98F
+             ? Optional.empty()
+             : mobsAt(level, structureManager, generator, mobCategory, pos).getRandom(random);
+diff --git a/net/minecraft/world/level/biome/BiomeManager.java b/net/minecraft/world/level/biome/BiomeManager.java
+index 80932d1a55dea4fa78071dac8c1293a2d06693e9..748ebf7c4cfe3dda7fc02e91be136449e31d1c16 100644
+--- a/net/minecraft/world/level/biome/BiomeManager.java
++++ b/net/minecraft/world/level/biome/BiomeManager.java
+@@ -121,7 +121,14 @@ public class BiomeManager implements BiomeResolver, NoiseBiomeResolver {
+         return LinearCongruentialGenerator.next(fiddleSeed, seed);
+     }
+ 
++    // Leaf start - optimise getBiome
++    private static final double[] FIDDLE_TABLE = new double[1024];
++    static {
++        for (int i = 0; i < 1024; i++) {
++            FIDDLE_TABLE[i] = (i - 512) * (0.9 / 1024.0);
++        }
++    }
+     protected static double getFiddle(final long rval) {
+-        return (double)(((rval >> 24) & (1024 - 1)) - (1024/2)) * (0.9 / 1024.0); // Paper - avoid floorMod, fp division, and fp subtraction
++        return FIDDLE_TABLE[(int)(rval >>> 24) & 1023]; // Paper - avoid floorMod, fp division, and fp subtraction // Leaf - optimise getBiome
+     }
+ }

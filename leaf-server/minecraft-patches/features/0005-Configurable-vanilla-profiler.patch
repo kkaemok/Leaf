@@ -39,10 +39,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index cc0e3f2c40f38cec0c08843c763e777cac58a787..e518a01f650fd0d4eb669e3ab940e3b2e801ecf7 100644
+index d7fbf8daf1355ee6b0e9711980f4d81777bb4eb5..ca76a0c692529f5a3f3ec43ca7ca55065b963f71 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1357,7 +1357,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1363,7 +1363,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
  
                  // Paper - improve tick loop - done above
  
@@ -52,10 +52,10 @@ index cc0e3f2c40f38cec0c08843c763e777cac58a787..e518a01f650fd0d4eb669e3ab940e3b2
                      ProfilerFiller profiler = Profiler.get();
                      profiler.push("nextTickWait");
 diff --git a/net/minecraft/server/ReloadableServerResources.java b/net/minecraft/server/ReloadableServerResources.java
-index 630504ad409e68028c5f8a9caf3b4528752cbb48..430713b6fc22b6221b467b1fa192a212452127bb 100644
+index 6f1adda197ac593841bc565d1ca3db30ac1b6b69..43333bf1f872149d4511d65a9e6fdc1d91c8a411 100644
 --- a/net/minecraft/server/ReloadableServerResources.java
 +++ b/net/minecraft/server/ReloadableServerResources.java
-@@ -112,7 +112,7 @@ public class ReloadableServerResources {
+@@ -119,7 +119,7 @@ public class ReloadableServerResources {
                                      backgroundExecutor,
                                      mainThreadExecutor,
                                      DATA_RELOAD_INITIAL_TASK,
@@ -65,7 +65,7 @@ index 630504ad409e68028c5f8a9caf3b4528752cbb48..430713b6fc22b6221b467b1fa192a212
                                  .done()
                                  .thenApply(ignore -> result);
 diff --git a/net/minecraft/server/commands/DebugCommand.java b/net/minecraft/server/commands/DebugCommand.java
-index 812659bc14a356bde510d245557f94746bc576cc..f665f112ab278c786403d98fc206d6752fd4de1f 100644
+index a2e5f6318e0f9d48668ba381b1aaa302c5a7ab8f..39e3757b50035ad81c825ac7843b58727b56e550 100644
 --- a/net/minecraft/server/commands/DebugCommand.java
 +++ b/net/minecraft/server/commands/DebugCommand.java
 @@ -71,6 +71,7 @@ public class DebugCommand {
@@ -107,10 +107,10 @@ index 812659bc14a356bde510d245557f94746bc576cc..f665f112ab278c786403d98fc206d675
          extends CustomCommandExecutor.WithErrorHandling<CommandSourceStack>
          implements CustomCommandExecutor.CommandAdapter<CommandSourceStack> {
 diff --git a/net/minecraft/server/commands/PerfCommand.java b/net/minecraft/server/commands/PerfCommand.java
-index f881d6c20487569c0408fbb33e5d9d09363d7cbc..767c812271672271123446265b6ee75f2725ae88 100644
+index 8638a35517686bb18a256626858026884fcc6efe..6c0c3a214ca74354f2cb13e0b6f86f84f1bdaca3 100644
 --- a/net/minecraft/server/commands/PerfCommand.java
 +++ b/net/minecraft/server/commands/PerfCommand.java
-@@ -42,6 +42,7 @@ public class PerfCommand {
+@@ -43,6 +43,7 @@ public class PerfCommand {
      }
  
      private static int startProfilingDedicatedServer(final CommandSourceStack source) throws CommandSyntaxException {
@@ -118,7 +118,7 @@ index f881d6c20487569c0408fbb33e5d9d09363d7cbc..767c812271672271123446265b6ee75f
          MinecraftServer server = source.getServer();
          if (server.isRecordingMetrics()) {
              throw ERROR_ALREADY_RUNNING.create();
-@@ -55,6 +56,7 @@ public class PerfCommand {
+@@ -56,6 +57,7 @@ public class PerfCommand {
      }
  
      private static int stopProfilingDedicatedServer(final CommandSourceStack source) throws CommandSyntaxException {
@@ -127,7 +127,7 @@ index f881d6c20487569c0408fbb33e5d9d09363d7cbc..767c812271672271123446265b6ee75f
          if (!server.isRecordingMetrics()) {
              throw ERROR_NOT_RUNNING.create();
 diff --git a/net/minecraft/server/packs/resources/ReloadableResourceManager.java b/net/minecraft/server/packs/resources/ReloadableResourceManager.java
-index 2bccd6a2ade7e5d2bda6f031202700f9811b8f01..222c7d3c88fba00eaead059425e2be2a7983d5e1 100644
+index 433a72f01d8d059ce6130f7c239f913a72fe18f2..3a4794e1d13dfd9a365dbb22aa1db175cb635f64 100644
 --- a/net/minecraft/server/packs/resources/ReloadableResourceManager.java
 +++ b/net/minecraft/server/packs/resources/ReloadableResourceManager.java
 @@ -45,7 +45,7 @@ public class ReloadableResourceManager implements AutoCloseable, ResourceManager

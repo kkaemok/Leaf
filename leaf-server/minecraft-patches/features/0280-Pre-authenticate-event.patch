@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lumine1909 <133463833+Lumine1909@users.noreply.github.com>
+Date: Thu, 21 May 2026 14:05:19 +0800
+Subject: [PATCH] Pre authenticate event
+
+
+diff --git a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
+index af2ade352fbd549b0937e64bd6a92333b83971b7..c57103f77aaef733ec6afe288a7ca5478983a085 100644
+--- a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
++++ b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
+@@ -205,7 +205,10 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
+         if (singleplayerProfile != null && this.requestedUsername.equalsIgnoreCase(singleplayerProfile.name())) {
+             this.startOfflineClientVerification(singleplayerProfile);
+         } else {
+-            if (this.server.usesAuthentication() && !this.connection.isMemoryConnection()) {
++            // Leaf start - pre authenticate event
++            boolean shouldAuthenticate = new org.dreeam.leaf.event.AsyncPreAuthenticateEvent(requestedUsername, requestedUuid, connection.getRemoteAddress(), !server.usesAuthentication()).callEvent();
++            if (shouldAuthenticate && !this.connection.isMemoryConnection()) {
++                // Leaf end - pre authenticate event
+                 int protocolVersion = Objects.requireNonNullElse(this.connection.channel.attr(io.papermc.paper.network.ChannelAttributes.KEY_EXCHANGE_PROTOCOL_VERSION).get(), SharedConstants.getCurrentVersion().protocolVersion()); // Paper - Allow overriding the key exchange protocol version
+                 String serverName = "server";
+                 SessionKeyExchange.ServerSideFactory infoFactory = this.server.connectionPeerFactory();

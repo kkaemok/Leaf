@@ -13,10 +13,10 @@ As part of: Pufferfish (https://github.com/pufferfish-gg/Pufferfish)
 Licensed under: GPL-3.0-only (https://www.gnu.org/licenses/gpl-3.0.html)
 
 diff --git a/net/minecraft/server/dedicated/DedicatedServer.java b/net/minecraft/server/dedicated/DedicatedServer.java
-index 3f9c59b01a0769dad97fd6ceb30b1d46bff194e0..97209ae54845ee439133fc22494efc0a7f16d21e 100644
+index f82817fbb0d2473b4ae6f2d590cdda721c7f0830..1c59f8a8fa3aafa5403405368b2453f6da2509f2 100644
 --- a/net/minecraft/server/dedicated/DedicatedServer.java
 +++ b/net/minecraft/server/dedicated/DedicatedServer.java
-@@ -263,6 +263,13 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+@@ -267,6 +267,13 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
          org.dreeam.leaf.command.LeafCommands.registerCommands(this); // Leaf - Leaf commands
          com.destroystokyo.paper.VersionHistoryManager.INSTANCE.getClass(); // Paper - load version history now
  

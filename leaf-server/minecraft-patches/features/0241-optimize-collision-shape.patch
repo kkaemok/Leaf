@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: hayanesuru <hayanesuru@outlook.jp>
+Date: Mon, 11 Aug 2025 02:19:41 +0900
+Subject: [PATCH] optimize collision shape
+
+
+diff --git a/net/minecraft/world/level/block/state/BlockBehaviour.java b/net/minecraft/world/level/block/state/BlockBehaviour.java
+index 08cf8c19220f17c660d7344c0fd959e74e42bf55..da0414ba3e1539a3cd7cbe31412ae788188a1848 100644
+--- a/net/minecraft/world/level/block/state/BlockBehaviour.java
++++ b/net/minecraft/world/level/block/state/BlockBehaviour.java
+@@ -672,6 +672,18 @@ public abstract class BlockBehaviour implements FeatureElement {
+                 this.emptyConstantCollisionShape = this.constantCollisionShape != null && this.constantCollisionShape.isEmpty();
+                 // init caches
+                 initCaches(collisionShape, true);
++                // Leaf start - optimize collision shape
++                switch (getBlock()) {
++                    case net.minecraft.world.level.block.LiquidBlock ignore -> {
++                        if (getFluidState().is(Fluids.WATER)) {
++                            this.constantCollisionShape = collisionShape;
++                        }
++                    }
++                    case net.minecraft.world.level.block.ScaffoldingBlock ignore -> {}
++                    case net.minecraft.world.level.block.PowderSnowBlock ignore -> {}
++                    default -> this.constantCollisionShape = collisionShape;
++                }
++                // Leaf end - optimize collision shape
+                 if (this.constantCollisionShape != null) {
+                     initCaches(this.constantCollisionShape, true);
+                 }

@@ -1,0 +1,195 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: HaHaWTH <102713261+HaHaWTH@users.noreply.github.com>
+Date: Tue, 9 Nov 2077 00:00:00 +0800
+Subject: [PATCH] Prevent entities from moving into weak loaded chunks
+
+This also should mitigate most cases of memory leaks caused by massive weak loaded projectiles
+
+diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
+index 5addc17eb585e1ea3121d0ac9372e64b39f44f71..a44c06ee5f146d9b8edb282ffb5102a821b70f10 100644
+--- a/net/minecraft/server/level/ServerLevel.java
++++ b/net/minecraft/server/level/ServerLevel.java
+@@ -256,8 +256,40 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+         return this.typeKey;
+     }
+ 
++    // Leaf start - Prevent entity from moving into weak loaded chunks
++    public final boolean areChunksLoadedForEntityMove(final AABB box) {
++        // copied code from collision methods, so that we can guarantee that they won't load chunks (we don't override
++        // CollisionGetter methods for VoxelShapes)
++        // be more strict too, add a block (dumb plugins in move events?)
++        int minBlockX = Mth.floor(box.minX - 1.0E-7D) - 3;
++        int maxBlockX = Mth.floor(box.maxX + 1.0E-7D) + 3;
++
++        int minBlockZ = Mth.floor(box.minZ - 1.0E-7D) - 3;
++        int maxBlockZ = Mth.floor(box.maxZ + 1.0E-7D) + 3;
++
++        int minChunkX = minBlockX >> 4;
++        int maxChunkX = maxBlockX >> 4;
++
++        int minChunkZ = minBlockZ >> 4;
++        int maxChunkZ = maxBlockZ >> 4;
++
++        ServerChunkCache chunkProvider = this.getChunkSource();
++
++        for (int cx = minChunkX; cx <= maxChunkX; ++cx) {
++            for (int cz = minChunkZ; cz <= maxChunkZ; ++cz) {
++                LevelChunk chunk = chunkProvider.getChunkAtIfLoadedImmediately(cx, cz);
++                if (chunk == null || !chunk.getFullStatus().isOrAfter(FullChunkStatus.ENTITY_TICKING)) { // check chunk status
++                    return false;
++                }
++            }
++        }
++
++        return true;
++    }
++    // Leaf end - Prevent entity from moving into weak loaded chunks
++
+     // Paper start
+-    public final boolean areChunksLoadedForMove(AABB box) {
++    public final boolean areChunksLoadedForMove(AABB box) { // Leaf - Prevent entity from moving into weak loaded chunks - diff on change - update areChunksLoadedForEntityMove if this changed
+         // copied code from collision methods, so that we can guarantee that they won't load chunks (we don't override
+         // CollisionGetter methods for VoxelShapes)
+         // be more strict too, add a block (dumb plugins in move events?)
+diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
+index e5bf0e5653f2dcd1421261b565d85c3eda6951d1..2b0ba709c7de70dd8b17bb1526bb6807dc1ea9b1 100644
+--- a/net/minecraft/world/entity/Entity.java
++++ b/net/minecraft/world/entity/Entity.java
+@@ -391,6 +391,7 @@ public abstract class Entity
+     public final io.papermc.paper.entity.activation.ActivationType activationType = io.papermc.paper.entity.activation.ActivationType.activationTypeFor(this); // Paper - EAR 2/tracking ranges
+     public @Nullable Boolean immuneToFire = null; // Purpur - Fire immune API
+     public boolean leaf$isWeakLoaded = false; // Leaf - Rewrite entity despawn time
++    protected boolean preventMoveIntoWeakLoadedChunks = false; // Leaf - Prevent entity from moving into weak loaded chunks
+     // Paper start - EAR 2
+     public final boolean defaultActivationState;
+     public long activatedTick = Integer.MIN_VALUE;
+diff --git a/net/minecraft/world/entity/projectile/LlamaSpit.java b/net/minecraft/world/entity/projectile/LlamaSpit.java
+index e22f162a96e261125a3a122ca738ae79883fd143..dda76a7a63125391253679095d3444fab0e81cd4 100644
+--- a/net/minecraft/world/entity/projectile/LlamaSpit.java
++++ b/net/minecraft/world/entity/projectile/LlamaSpit.java
+@@ -63,6 +63,17 @@ public class LlamaSpit extends Projectile {
+         } else {
+             this.setDeltaMovement(movement.scale(this.getAirDrag()));
+             this.applyGravity();
++            // Leaf start - Prevent entity from moving into weak loaded chunks
++            if (this.preventMoveIntoWeakLoadedChunks) {
++                if (this.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
++                    if (!serverLevel.areChunksLoadedForEntityMove(this.getBoundingBox().expandTowards(this.getDeltaMovement()))) {
++                        this.setDeltaMovement(Vec3.ZERO);
++                        this.discard(org.bukkit.event.entity.EntityRemoveEvent.Cause.DISCARD);
++                        return;
++                    }
++                }
++            }
++            // Leaf end - Prevent entity from moving into weak loaded chunks
+             this.setPos(x, y, z);
+         }
+     }
+diff --git a/net/minecraft/world/entity/projectile/Projectile.java b/net/minecraft/world/entity/projectile/Projectile.java
+index d77b19ec2352ec84f4783ab734a2f7dabe52ce9e..bed2f8325e35089020f615c597dd1b65bb0805db 100644
+--- a/net/minecraft/world/entity/projectile/Projectile.java
++++ b/net/minecraft/world/entity/projectile/Projectile.java
+@@ -60,6 +60,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
+ 
+     protected Projectile(final EntityType<? extends Projectile> type, final Level level) {
+         super(type, level);
++        this.preventMoveIntoWeakLoadedChunks = org.dreeam.leaf.config.modules.fixes.PreventMoveIntoWeakLoadedChunks.isProjectileEnabled(); // Leaf - Prevent entity from moving into weak loaded chunks
+     }
+ 
+     @Override
+diff --git a/net/minecraft/world/entity/projectile/ShulkerBullet.java b/net/minecraft/world/entity/projectile/ShulkerBullet.java
+index 40f40ff93a33ea313815e560bb532ee94145c4fe..0ee4bc09cf0575f7ee25692c3433eedcb7d811cf 100644
+--- a/net/minecraft/world/entity/projectile/ShulkerBullet.java
++++ b/net/minecraft/world/entity/projectile/ShulkerBullet.java
+@@ -223,6 +223,13 @@ public class ShulkerBullet extends Projectile {
+         }
+ 
+         Vec3 movement = this.getDeltaMovement();
++        // Leaf start - Prevent entity from moving into weak loaded chunks
++        if (this.preventMoveIntoWeakLoadedChunks && this.level() instanceof ServerLevel serverLevel && !serverLevel.areChunksLoadedForEntityMove(this.getBoundingBox().expandTowards(movement))) {
++            this.setDeltaMovement(Vec3.ZERO);
++            this.discard(org.bukkit.event.entity.EntityRemoveEvent.Cause.DISCARD);
++            return;
++        }
++        // Leaf end - Prevent entity from moving into weak loaded chunks
+         this.setPos(this.position().add(movement));
+         this.applyEffectsFromBlocks();
+         if (this.portalProcess != null && this.portalProcess.isInsidePortalThisTick()) {
+diff --git a/net/minecraft/world/entity/projectile/ThrowableProjectile.java b/net/minecraft/world/entity/projectile/ThrowableProjectile.java
+index 7d1b74383423e13d0c75118829b6a5ddc29e929b..ad12c2d0f74e2095fa96031b318103d65574d990 100644
+--- a/net/minecraft/world/entity/projectile/ThrowableProjectile.java
++++ b/net/minecraft/world/entity/projectile/ThrowableProjectile.java
+@@ -54,7 +54,20 @@ public abstract class ThrowableProjectile extends Projectile {
+         if (result.getType() != HitResult.Type.MISS) {
+             newPosition = result.getLocation();
+         } else {
+-            newPosition = this.position().add(this.getDeltaMovement());
++            // Leaf start - Prevent entity from moving into weak loaded chunks
++            if (this.preventMoveIntoWeakLoadedChunks) {
++                Vec3 previousLocation = this.position();
++                newPosition = this.position().add(this.getDeltaMovement());
++                if (this.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
++                    if (!serverLevel.areChunksLoadedForEntityMove(this.getBoundingBox().expandTowards(newPosition.subtract(previousLocation)))) {
++                        newPosition = previousLocation;
++                        this.setDeltaMovement(Vec3.ZERO);
++                    }
++                }
++            } else {
++                newPosition = this.position().add(this.getDeltaMovement());
++            }
++            // Leaf end - Prevent entity from moving into weak loaded chunks
+         }
+ 
+         this.setPos(newPosition);
+diff --git a/net/minecraft/world/entity/projectile/hurtingprojectile/AbstractHurtingProjectile.java b/net/minecraft/world/entity/projectile/hurtingprojectile/AbstractHurtingProjectile.java
+index 8ea57279d65ecc216a8ec83fdfcece5d1e348400..2fc75a0caabba9bd18dad654830414f2b611b8fd 100644
+--- a/net/minecraft/world/entity/projectile/hurtingprojectile/AbstractHurtingProjectile.java
++++ b/net/minecraft/world/entity/projectile/hurtingprojectile/AbstractHurtingProjectile.java
+@@ -72,12 +72,14 @@ public abstract class AbstractHurtingProjectile extends Projectile {
+         return ClipContext.Block.COLLIDER;
+     }
+ 
++    private boolean scheduleForRemoval; // Leaf - Prevent entity from moving into weak loaded chunks
++
+     @Override
+     public void tick() {
+         Entity owner = this.getOwner();
+         this.applyInertia();
+         if (!this.level().isClientSide()) {
+-            if (owner != null && owner.isRemoved() || !this.level().hasChunkAt(this.blockPosition())) {
++            if (this.scheduleForRemoval || owner != null && owner.isRemoved() || !this.level().hasChunkAt(this.blockPosition())) { // Leaf - Prevent entity from moving into weak loaded chunks
+                 this.discard(org.bukkit.event.entity.EntityRemoveEvent.Cause.DESPAWN); // CraftBukkit - add Bukkit remove cause
+                 return;
+             }
+@@ -93,6 +95,14 @@ public abstract class AbstractHurtingProjectile extends Projectile {
+             newPosition = hitResult.getLocation();
+         } else {
+             newPosition = this.position().add(this.getDeltaMovement());
++            // Leaf start - Prevent entity from moving into weak loaded chunks
++            if (this.preventMoveIntoWeakLoadedChunks && this.level() instanceof net.minecraft.server.level.ServerLevel serverLevel
++                && !serverLevel.areChunksLoadedForEntityMove(this.getBoundingBox().expandTowards(newPosition.subtract(this.position())))) {
++                newPosition = this.position();
++                this.setDeltaMovement(Vec3.ZERO);
++                this.scheduleForRemoval = true;
++            }
++            // Leaf end - Prevent entity from moving into weak loaded chunks
+         }
+ 
+         ProjectileUtil.rotateTowardsMovement(this, 0.2F);
+diff --git a/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java b/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java
+index 942448ab0ca24fd1e97d47263ac63a05297c81c6..2a831457f5730713a7f64c0d56e756177d609383 100644
+--- a/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java
++++ b/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java
+@@ -36,10 +36,12 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
+ 
+     public ThrownEnderpearl(final EntityType<? extends ThrownEnderpearl> type, final Level level) {
+         super(type, level);
++        this.preventMoveIntoWeakLoadedChunks = false; // Leaf - Prevent entity from moving into weak loaded chunks
+     }
+ 
+     public ThrownEnderpearl(final Level level, final LivingEntity mob, final ItemStack itemStack) {
+         super(EntityTypes.ENDER_PEARL, mob, level, itemStack);
++        this.preventMoveIntoWeakLoadedChunks = false; // Leaf - Prevent entity from moving into weak loaded chunks
+     }
+ 
+     @Override

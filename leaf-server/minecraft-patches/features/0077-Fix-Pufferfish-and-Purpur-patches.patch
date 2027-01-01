@@ -1,0 +1,470 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dreeam <61569423+Dreeam-qwq@users.noreply.github.com>
+Date: Mon, 29 Apr 2024 14:18:58 -0400
+Subject: [PATCH] Fix Pufferfish and Purpur patches
+
+
+diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
+index 075e4bcd65485fe33480d598bea999bb5b02594c..48cc59282ba9a9ef09ee4871a2a26bce8c4ecf1b 100644
+--- a/net/minecraft/server/MinecraftServer.java
++++ b/net/minecraft/server/MinecraftServer.java
+@@ -337,7 +337,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+     public static final long SERVER_INIT = System.nanoTime(); // Paper - Lag compensation
+     public boolean lagging = false; // Purpur - Lagging threshold
+     protected boolean upnp = false; // Purpur - UPnP Port Forwarding
+-    public gg.pufferfish.pufferfish.util.AsyncExecutor mobSpawnExecutor = new gg.pufferfish.pufferfish.util.AsyncExecutor("MobSpawning"); // Pufferfish - optimize mob spawning
++    public gg.pufferfish.pufferfish.util.AsyncExecutor mobSpawnExecutor = new gg.pufferfish.pufferfish.util.AsyncExecutor("Leaf Async Mob Spawn Thread"); // Pufferfish - optimize mob spawning // Leaf - Fix Pufferfish and Purpur patches - Unify thread name
+     // Paper start - improve tick loop
+     public final ca.spottedleaf.common.time.TickData tickTimes1s  = new ca.spottedleaf.common.time.TickData(java.util.concurrent.TimeUnit.SECONDS.toNanos(1L));
+     public final ca.spottedleaf.common.time.TickData tickTimes5s  = new ca.spottedleaf.common.time.TickData(java.util.concurrent.TimeUnit.SECONDS.toNanos(5L));
+diff --git a/net/minecraft/server/level/ServerPlayerGameMode.java b/net/minecraft/server/level/ServerPlayerGameMode.java
+index 04cb39751215261dc483edb02c097170df6a6389..f4514e0140b68f6002b6ae3ac69b981d2e032bd7 100644
+--- a/net/minecraft/server/level/ServerPlayerGameMode.java
++++ b/net/minecraft/server/level/ServerPlayerGameMode.java
+@@ -657,11 +657,28 @@ public class ServerPlayerGameMode {
+ 
+     // Purpur start - Shift right click to use exp for mending
+     public boolean shiftClickMended(ItemStack itemstack) {
++        if (this.player.isSpectator()) return false; // Leaf - Fix Pufferfish and Purpur patches - Improve Purpur shift-click mending
+         if (this.player.level().purpurConfig.shiftRightClickRepairsMendingPoints > 0 && this.player.isShiftKeyDown() && this.player.getBukkitEntity().hasPermission("purpur.mending_shift_click")) {
+-            int points = Math.min(this.player.totalExperience, this.player.level().purpurConfig.shiftRightClickRepairsMendingPoints);
++            // Leaf start - Fix Pufferfish and Purpur patches - Improve Purpur shift-click mending
++            final int availableExperience = this.player.getBukkitEntity().calculateTotalExperiencePoints();
++            int points = Math.min(availableExperience, this.player.level().purpurConfig.shiftRightClickRepairsMendingPoints);
++            // Leaf end - Fix Pufferfish and Purpur patches - Improve Purpur shift-click mending
+             if (points > 0 && itemstack.isDamaged() && net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.MENDING, itemstack) > 0) {
+-                this.player.giveExperiencePoints(itemstack.getDamageValue() == 1 ? -2 : -points);
+-                this.player.level().addFreshEntity(new net.minecraft.world.entity.ExperienceOrb(this.player.level(), this.player.getX(), this.player.getY(), this.player.getZ(), itemstack.getDamageValue() == 1 ? 1 : points, org.bukkit.entity.ExperienceOrb.SpawnReason.UNKNOWN, this.player, this.player));
++                // Leaf start - Fix Pufferfish and Purpur patches - Improve Purpur shift-click mending
++                final boolean repairsSinglePoint = itemstack.getDamageValue() == 1;
++                final int experienceToRemove = repairsSinglePoint ? 2 : points;
++                if (availableExperience < experienceToRemove) {
++                    return false;
++                }
++                net.minecraft.world.entity.ExperienceOrb experienceOrb = new net.minecraft.world.entity.ExperienceOrb(this.player.level(), this.player.getX(), this.player.getY(), this.player.getZ(), repairsSinglePoint ? 1 : points, org.bukkit.entity.ExperienceOrb.SpawnReason.UNKNOWN, this.player, this.player);
++                experienceOrb.leaf$skipInitialMerge = true;
++                if (!this.player.level().addFreshEntity(experienceOrb)) {
++                    return false;
++                }
++                experienceOrb.leaf$skipInitialMerge = false;
++                this.player.giveExperiencePoints(-experienceToRemove);
++                experienceOrb.leaf$playerTouchInstantly(this.player);
++                // Leaf end - Fix Pufferfish and Purpur patches - Improve Purpur shift-click mending
+                 return true;
+             }
+         }
+diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+index 821be09ad0999b19b099520c658040ef4b1c6271..6b7cb0cf53d4a32e37171eb9e24f5a15b1c4ce9a 100644
+--- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
++++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+@@ -1414,8 +1414,8 @@ public class ServerGamePacketListenerImpl
+             }
+ 
+             if (byteTotal > byteAllowed) {
+-                ServerGamePacketListenerImpl.LOGGER.warn("{} tried to send too large of a book. Book size: {} - Allowed: {} - Pages: {}", this.player.getScoreboardName(), byteTotal, byteAllowed, pageList.size());
+-                org.purpurmc.purpur.event.player.PlayerBookTooLargeEvent event = new org.purpurmc.purpur.event.player.PlayerBookTooLargeEvent(player.getBukkitEntity(), CraftItemStack.asBukkitCopy(itemstack)); if (event.shouldKickPlayer()) // Purpur - PlayerBookTooLargeEvent
++                ServerGamePacketListenerImpl.LOGGER.warn("{} tried to send a book too large. Book size: {} - Allowed: {} - Pages: {}", this.player.getScoreboardName(), byteTotal, byteAllowed, pageList.size()); // Leaf - Fix Pufferfish and Purpur patches
++                org.purpurmc.purpur.event.player.PlayerBookTooLargeEvent event = new org.purpurmc.purpur.event.player.PlayerBookTooLargeEvent(player.getBukkitEntity(), CraftItemStack.asBukkitCopy(itemstack)); event.callEvent(); if (event.shouldKickPlayer()) // Leaf - Fix Pufferfish and Purpur patches
+                 this.disconnectAsync(Component.literal("Book too large!"), org.bukkit.event.player.PlayerKickEvent.Cause.ILLEGAL_ACTION); // Paper - kick event cause // Paper - add proper async disconnect
+                 return;
+             }
+diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
+index 1e72789aadd57700060878531cb59a34de2288cf..a38784f704e72a7505f0ea34a04879f4d190e422 100644
+--- a/net/minecraft/world/entity/Entity.java
++++ b/net/minecraft/world/entity/Entity.java
+@@ -2840,7 +2840,11 @@ public abstract class Entity
+                 output.putBoolean("Bukkit.invisible", this.persistentInvisibility);
+             }
+             // SPIGOT-6907: re-implement LivingEntity#setMaximumAir()
+-            if (this.maxAirTicks != this.getDefaultMaxAirSupply() && this.getDefaultMaxAirSupply() != this.level().purpurConfig.drowningAirTicks) { // Purpur - Drowning Settings
++            // Leaf start - Fix Pufferfish and Purpur patches - Use effective default value for max air supply
++            final int defaultMaxAirSupply = this.getDefaultMaxAirSupply();
++            final int effectiveDefaultMaxAirSupply = defaultMaxAirSupply == Entity.TOTAL_AIR_SUPPLY ? this.level().purpurConfig.drowningAirTicks : defaultMaxAirSupply;
++            if (this.maxAirTicks != effectiveDefaultMaxAirSupply) { // Purpur - Drowning Settings // Leaf - Fix Pufferfish and Purpur patches - Use effective default value for max air supply
++            // Leaf end - Fix Pufferfish and Purpur patches - Use effective default value for max air supply
+                 output.putInt("Bukkit.MaxAirSupply", this.getMaxAirSupply());
+             }
+             output.putInt("Spigot.ticksLived", this.totalEntityAge); // Paper
+diff --git a/net/minecraft/world/entity/ExperienceOrb.java b/net/minecraft/world/entity/ExperienceOrb.java
+index 2737102fd0963406756138b9fb4b0016afc37ebd..72dd1e4255b97a783e869b5b1ad64e813aad0fe3 100644
+--- a/net/minecraft/world/entity/ExperienceOrb.java
++++ b/net/minecraft/world/entity/ExperienceOrb.java
+@@ -47,6 +47,7 @@ public class ExperienceOrb extends Entity {
+     private @Nullable Player followingPlayer;
+     private final RandomSource synchronizedRandom = RandomSource.create(0L);
+ 
++    public boolean leaf$skipInitialMerge; // Leaf - Fix Pufferfish and Purpur patches - Improve Purpur shift-click mending
+     // Paper start
+     public java.util.@Nullable UUID sourceEntityId;
+     public java.util.@Nullable UUID triggerEntityId;
+@@ -365,22 +366,32 @@ public class ExperienceOrb extends Entity {
+ 
+     @Override
+     public void playerTouch(final Player player) {
+-        if (player instanceof ServerPlayer serverPlayer) {
+-            if (player.takeXpDelay == 0 && new com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent(serverPlayer.getBukkitEntity(), (org.bukkit.entity.ExperienceOrb) this.getBukkitEntity()).callEvent()) { // Paper - PlayerPickupExperienceEvent
+-                player.takeXpDelay = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerXpCooldownEvent(player, this.level().purpurConfig.playerExpPickupDelay, org.bukkit.event.player.PlayerExpCooldownChangeEvent.ChangeReason.PICKUP_ORB).getNewCooldown(); // CraftBukkit - entity.takeXpDelay = 2; // Purpur - Configurable player pickup exp delay
+-                player.take(this, 1);
+-                int remaining = this.repairPlayerItems(serverPlayer, this.getValue());
+-                if (remaining > 0) {
+-                    player.giveExperiencePoints(org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerExpChangeEvent(player, this, remaining).getAmount()); // CraftBukkit - remaining -> event.getAmount() // Paper - supply experience orb
+-                }
++        if (player instanceof ServerPlayer serverPlayer && player.takeXpDelay == 0) {
++            this.playerTouch0(serverPlayer);
++        }
++    }
+ 
+-                this.count--;
+-                if (this.count == 0) {
+-                    this.discard(org.bukkit.event.entity.EntityRemoveEvent.Cause.PICKUP); // CraftBukkit - add Bukkit remove cause
+-                }
++    // Leaf start - Fix Pufferfish and Purpur patches - Improve Purpur shift-click mending
++    public void leaf$playerTouchInstantly(final ServerPlayer player) {
++        this.playerTouch0(player);
++    }
++
++    private void playerTouch0(final ServerPlayer player) {
++        if (new com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent(player.getBukkitEntity(), (org.bukkit.entity.ExperienceOrb) this.getBukkitEntity()).callEvent()) { // Paper - PlayerPickupExperienceEvent
++            player.takeXpDelay = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerXpCooldownEvent(player, this.level().purpurConfig.playerExpPickupDelay, org.bukkit.event.player.PlayerExpCooldownChangeEvent.ChangeReason.PICKUP_ORB).getNewCooldown(); // CraftBukkit - entity.takeXpDelay = 2; // Purpur - Configurable player pickup exp delay
++            player.take(this, 1);
++            int remaining = this.repairPlayerItems(player, this.getValue());
++            if (remaining > 0) {
++                player.giveExperiencePoints(org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerExpChangeEvent(player, this, remaining).getAmount()); // CraftBukkit - remaining -> event.getAmount() // Paper - supply experience orb
++            }
++
++            this.count--;
++            if (this.count == 0) {
++                this.discard(org.bukkit.event.entity.EntityRemoveEvent.Cause.PICKUP); // CraftBukkit - add Bukkit remove cause
+             }
+         }
+     }
++    // Leaf end - Fix Pufferfish and Purpur patches - Improve Purpur shift-click mending
+ 
+     private int repairPlayerItems(final ServerPlayer player, final int amount) {
+         Optional<EnchantedItemInUse> selected = level().purpurConfig.useBetterMending ? EnchantmentHelper.getMostDamagedItemWith(EnchantmentEffectComponents.REPAIR_WITH_XP, player) :EnchantmentHelper.getRandomItemWith(// Purpur - Add option to mend the most damaged equipment first
+diff --git a/net/minecraft/world/entity/animal/cow/AbstractCow.java b/net/minecraft/world/entity/animal/cow/AbstractCow.java
+index f0932fa4ebd68187483e8ea7e3f568355c50e06e..360554bb6fca67feb9a383ccf7a868add9e778c3 100644
+--- a/net/minecraft/world/entity/animal/cow/AbstractCow.java
++++ b/net/minecraft/world/entity/animal/cow/AbstractCow.java
+@@ -167,7 +167,11 @@ public abstract class AbstractCow extends Animal {
+         if (org.bukkit.craftbukkit.event.CraftEventFactory.callEntityTransformEvent(this, mooshroom, org.bukkit.event.entity.EntityTransformEvent.TransformReason.INFECTION).isCancelled()) {
+             return InteractionResult.PASS;
+         }
+-        this.level().addFreshEntity(mooshroom);
++        // Leaf start - Fix Pufferfish and Purpur patches - Fail-fast when entity conversion spawn failed
++        if (!this.level().addFreshEntity(mooshroom)) {
++            return InteractionResult.PASS;
++        }
++        // Leaf end - Fix Pufferfish and Purpur patches - Fail-fast when entity conversion spawn failed
+         this.remove(RemovalReason.DISCARDED, org.bukkit.event.entity.EntityRemoveEvent.Cause.DISCARD);
+         if (!player.getAbilities().instabuild) {
+             stack.shrink(1);
+diff --git a/net/minecraft/world/entity/monster/skeleton/Skeleton.java b/net/minecraft/world/entity/monster/skeleton/Skeleton.java
+index 98619f290edc7c8b4fb4cce8702b99438e0ff476..23ce3545c8a6f554a9142f2cfaff0d9798b44ef2 100644
+--- a/net/minecraft/world/entity/monster/skeleton/Skeleton.java
++++ b/net/minecraft/world/entity/monster/skeleton/Skeleton.java
+@@ -181,7 +181,11 @@ public class Skeleton extends AbstractSkeleton {
+             return net.minecraft.world.InteractionResult.PASS;
+         }
+ 
+-        this.level().addFreshEntity(skeleton);
++        // Leaf start - Fix Pufferfish and Purpur patches - Fail-fast when entity conversion spawn failed
++        if (!this.level().addFreshEntity(skeleton)) {
++            return net.minecraft.world.InteractionResult.PASS;
++        }
++        // Leaf end - Fix Pufferfish and Purpur patches - Fail-fast when entity conversion spawn failed
+         this.remove(RemovalReason.DISCARDED, org.bukkit.event.entity.EntityRemoveEvent.Cause.DISCARD);
+         if (!player.getAbilities().instabuild) {
+             stack.shrink(1);
+diff --git a/net/minecraft/world/entity/projectile/Projectile.java b/net/minecraft/world/entity/projectile/Projectile.java
+index 5eb857b660336cd2939d69affe66d691a0b51bfb..d77b19ec2352ec84f4783ab734a2f7dabe52ce9e 100644
+--- a/net/minecraft/world/entity/projectile/Projectile.java
++++ b/net/minecraft/world/entity/projectile/Projectile.java
+@@ -110,7 +110,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
+ 
+                 if (maxChunkLoadsPerProjectile >= 0 && this.chunksLoadedByProjectile >= maxChunkLoadsPerProjectile) {
+                     if (maxProjectileChunkLoadsConfig.removeFromWorldAfterReachLimit) {
+-                        this.discard();
++                        this.discard(org.bukkit.event.entity.EntityRemoveEvent.Cause.DISCARD); // Leaf - Fix Pufferfish and Purpur patches - Purpur
+                     } else if (maxProjectileChunkLoadsConfig.resetMovementAfterReachLimit) {
+                         this.setDeltaMovement(0, this.getDeltaMovement().y, 0);
+                     }
+diff --git a/net/minecraft/world/inventory/EnchantmentMenu.java b/net/minecraft/world/inventory/EnchantmentMenu.java
+index c3b3b29892661a5aad8100aafa1e4017c287f7b1..7060dd9a5c3d84ff5bc22faafe73e356275e22b1 100644
+--- a/net/minecraft/world/inventory/EnchantmentMenu.java
++++ b/net/minecraft/world/inventory/EnchantmentMenu.java
+@@ -32,6 +32,10 @@ import net.minecraft.world.level.block.EnchantingTableBlock;
+ public class EnchantmentMenu extends AbstractContainerMenu {
+     private static final Identifier EMPTY_SLOT_LAPIS_LAZULI = Identifier.withDefaultNamespace("container/slot/lapis_lazuli");
+     private final Container enchantSlots; // Paper - Add missing InventoryHolders - move down
++    // Leaf start - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
++    private final Container clearOnClose;
++    private final Optional<net.minecraft.world.level.block.entity.EnchantingTableBlockEntity> persistentLapisOwner;
++    // Leaf end - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
+     private final ContainerLevelAccess access;
+     private final RandomSource random = RandomSource.create();
+     private final DataSlot enchantmentSeed = DataSlot.standalone();
+@@ -48,15 +52,57 @@ public class EnchantmentMenu extends AbstractContainerMenu {
+     }
+ 
+     public EnchantmentMenu(final int containerId, final Inventory inventory, final ContainerLevelAccess access) {
++        this(containerId, inventory, access, true); // Leaf - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
++    }
++
++    public EnchantmentMenu(final int containerId, final Inventory inventory, final ContainerLevelAccess access, final boolean bindPersistentLapis) { // Leaf - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
+         super(MenuType.ENCHANTMENT, containerId);
++        // Leaf start - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
++        this.persistentLapisOwner = access.evaluate((level, pos) -> {
++            if (bindPersistentLapis && level.purpurConfig.enchantmentTableLapisPersists
++                && level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.EnchantingTableBlockEntity enchantmentTable) {
++                return Optional.of(enchantmentTable);
++            }
++            return Optional.empty();
++        }, Optional.empty());
++        if (this.persistentLapisOwner.isPresent()) {
++        final SimpleContainer itemSlot = this.createEnchantSlots(access, 1);
++        // Leaf end - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
+         // Paper start - Add missing InventoryHolders
+-        this.enchantSlots = new SimpleContainer(this.createBlockHolder(access), 2) { // Paper - Add missing InventoryHolders
++        // Leaf start - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
++        this.enchantSlots = new net.minecraft.world.CompoundContainer(itemSlot, this.persistentLapisOwner.get().getLapisContainer()) { // Paper - Add missing InventoryHolders
++            /*
+             @Override
+             public void setChanged() {
+                 super.setChanged();
+                 EnchantmentMenu.this.slotsChanged(this);
+             }
++            */
++            // Moved into createEnchantSlots
++
++            @Override
++            public ItemStack removeItem(final int slot, final int count) {
++                final ItemStack removed = super.removeItem(slot, count);
++                if (slot >= itemSlot.getContainerSize() && !removed.isEmpty()) {
++                    EnchantmentMenu.this.enchantSlotsChanged();
++                }
++                return removed;
++            }
++
++            @Override
++            public void setItem(final int slot, final ItemStack itemStack) {
++                super.setItem(slot, itemStack);
++                if (slot >= itemSlot.getContainerSize()) {
++                    EnchantmentMenu.this.enchantSlotsChanged();
++                }
++            }
+ 
++            @Override
++            public org.bukkit.inventory.@org.jspecify.annotations.Nullable InventoryHolder getOwner() {
++                return itemSlot.getOwner();
++            }
++            // Leaf end - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
++            /* // Leaf - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication // Moved into createEnchantSlots
+             // CraftBukkit start
+             @Override
+             public org.bukkit.Location getLocation() {
+@@ -79,8 +125,16 @@ public class EnchantmentMenu extends AbstractContainerMenu {
+                 }
+             }
+             // Purpur end - Enchantment Table Persists Lapis
++            */ // Leaf - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
+         };
+         // Paper end - Add missing InventoryHolders
++        // Leaf start - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
++        this.clearOnClose = itemSlot;
++        } else {
++            this.enchantSlots = this.createEnchantSlots(access, 2);
++            this.clearOnClose = this.enchantSlots;
++        }
++        // Leaf end - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
+         this.access = access;
+         this.addSlot(new Slot(this.enchantSlots, 0, 15, 47, Slot.Section.INPUT) {
+             @Override
+@@ -100,14 +154,14 @@ public class EnchantmentMenu extends AbstractContainerMenu {
+             }
+         });
+         // Purpur start - Enchantment Table Persists Lapis
+-        access.execute((level, pos) -> {
++        /*access.execute((level, pos) -> { // Leaf - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
+             if (level.purpurConfig.enchantmentTableLapisPersists) {
+                 net.minecraft.world.level.block.entity.BlockEntity blockEntity = level.getBlockEntity(pos);
+                 if (blockEntity instanceof net.minecraft.world.level.block.entity.EnchantingTableBlockEntity enchantmentTable) {
+                     this.getSlot(1).set(new ItemStack(Items.LAPIS_LAZULI, enchantmentTable.getLapis()));
+                 }
+             }
+-        });
++        });*/ // Leaf - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
+         // Purpur end - Enchantment Table Persists Lapis
+         this.addStandardInventorySlots(inventory, 8, 84);
+         this.addDataSlot(DataSlot.shared(this.costs, 0));
+@@ -345,11 +399,17 @@ public class EnchantmentMenu extends AbstractContainerMenu {
+     @Override
+     public void removed(final Player player) {
+         super.removed(player);
+-        this.access.execute((level, pos) -> {if (level.purpurConfig.enchantmentTableLapisPersists) this.getSlot(1).set(ItemStack.EMPTY);this.clearContainer(player, this.enchantSlots);}); // Purpur - Enchantment Table Persists Lapis
++        this.access.execute((level, pos) -> this.clearContainer(player, this.clearOnClose)); // Purpur - Enchantment Table Persists Lapis // Leaf - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
+     }
+ 
+     @Override
+     public boolean stillValid(final Player player) {
++        // Leaf start - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
++        if (this.persistentLapisOwner.isPresent()
++            && !this.access.evaluate((level, pos) -> level.isLoaded(pos) && level.getBlockEntity(pos) == this.persistentLapisOwner.get(), false)) {
++            return false;
++        }
++        // Leaf end - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
+         if (!this.checkReachable) return true; // CraftBukkit
+         return stillValid(this.access, player, Blocks.ENCHANTING_TABLE);
+     }
+@@ -411,4 +471,25 @@ public class EnchantmentMenu extends AbstractContainerMenu {
+         return this.view;
+     }
+     // CraftBukkit end
++
++    // Leaf start - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
++    private SimpleContainer createEnchantSlots(final ContainerLevelAccess access, final int size) {
++        return new SimpleContainer(this.createBlockHolder(access), size) {
++            @Override
++            public void setChanged() {
++                super.setChanged();
++                EnchantmentMenu.this.enchantSlotsChanged();
++            }
++
++            @Override
++            public org.bukkit.Location getLocation() {
++                return access.getLocation();
++            }
++        };
++    }
++
++    private void enchantSlotsChanged() {
++        this.slotsChanged(this.enchantSlots);
++    }
++    // Leaf end - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
+ }
+diff --git a/net/minecraft/world/item/FireworkRocketItem.java b/net/minecraft/world/item/FireworkRocketItem.java
+index ec5a5ffe58a4aa0eb117361d8478bbe275c7c008..233d13a8a47b118a69ea5629a9ef7881df108424 100644
+--- a/net/minecraft/world/item/FireworkRocketItem.java
++++ b/net/minecraft/world/item/FireworkRocketItem.java
+@@ -74,7 +74,7 @@ public class FireworkRocketItem extends Item implements ProjectileItem {
+                     // Purpur start - Implement elytra settings
+                     if (level.purpurConfig.elytraDamagePerFireworkBoost > 0) {
+                         java.util.List<net.minecraft.world.entity.EquipmentSlot> list = net.minecraft.world.entity.EquipmentSlot.VALUES.stream().filter((enumitemslot) -> net.minecraft.world.entity.LivingEntity.canGlideUsing(player.getItemBySlot(enumitemslot), enumitemslot)).toList();
+-                        net.minecraft.world.entity.EquipmentSlot enumitemslot = net.minecraft.util.Util.getRandom(list, player.random);
++                        net.minecraft.world.entity.EquipmentSlot enumitemslot = net.minecraft.util.Util.getRandom(list, player.getRandom()); // Leaf - fix build
+ 
+                         ItemStack glideItem = player.getItemBySlot(enumitemslot);
+                         if (player.canGlide()) {
+diff --git a/net/minecraft/world/item/TridentItem.java b/net/minecraft/world/item/TridentItem.java
+index f8404c88579084963f944c5e135437d7b5f92539..77dc30b459d0ec3cc32698dc79337012ffef8907 100644
+--- a/net/minecraft/world/item/TridentItem.java
++++ b/net/minecraft/world/item/TridentItem.java
+@@ -130,7 +130,7 @@ public class TridentItem extends Item implements ProjectileItem {
+                             // Purpur start - Implement elytra settings
+                             List<net.minecraft.world.entity.EquipmentSlot> list = net.minecraft.world.entity.EquipmentSlot.VALUES.stream().filter((enumitemslot) -> LivingEntity.canGlideUsing(entity.getItemBySlot(enumitemslot), enumitemslot)).toList();
+                             if (!list.isEmpty()) {
+-                                net.minecraft.world.entity.EquipmentSlot enumitemslot = net.minecraft.util.Util.getRandom(list, entity.random);
++                                net.minecraft.world.entity.EquipmentSlot enumitemslot = net.minecraft.util.Util.getRandom(list, entity.getRandom()); // Leaf - fix build
+                                 ItemStack glideItem = entity.getItemBySlot(enumitemslot);
+                                 if (glideItem.has(net.minecraft.core.component.DataComponents.GLIDER) && level.purpurConfig.elytraDamagePerTridentBoost > 0) {
+                                     glideItem.hurtAndBreak(level.purpurConfig.elytraDamagePerTridentBoost, entity, enumitemslot);
+diff --git a/net/minecraft/world/level/block/entity/EnchantingTableBlockEntity.java b/net/minecraft/world/level/block/entity/EnchantingTableBlockEntity.java
+index 3364359400a12567194aed59c13eb18081086e7f..5b9b7afd76061ee4844b78f15d19bd78823f7c32 100644
+--- a/net/minecraft/world/level/block/entity/EnchantingTableBlockEntity.java
++++ b/net/minecraft/world/level/block/entity/EnchantingTableBlockEntity.java
+@@ -30,7 +30,14 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable
+     public float tRot;
+     private static final RandomSource RANDOM = RandomSource.create();
+     private @Nullable Component name;
+-    private int lapis = 0; // Purpur - Enchantment Table Persists Lapis
++    // Leaf start - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
++    private final net.minecraft.world.SimpleContainer lapis = new net.minecraft.world.SimpleContainer(1) {
++        @Override
++        public void setChanged() {
++            EnchantingTableBlockEntity.this.setChanged();
++        }
++    };
++    // Leaf end - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
+ 
+     public EnchantingTableBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+         super(BlockEntityTypes.ENCHANTING_TABLE, worldPosition, blockState);
+@@ -40,14 +47,14 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable
+     protected void saveAdditional(final ValueOutput output) {
+         super.saveAdditional(output);
+         output.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
+-        output.putInt("Purpur.Lapis", this.lapis); // Purpur - Enchantment Table Persists Lapis
++        output.putInt("Purpur.Lapis", this.getLapis()); // Purpur - Enchantment Table Persists Lapis // Leaf - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
+     }
+ 
+     @Override
+     protected void loadAdditional(final ValueInput input) {
+         super.loadAdditional(input);
+         this.name = parseCustomNameSafe(input, "CustomName");
+-        this.lapis = input.getIntOr("Purpur.Lapis", 0); // Purpur - Enchantment Table Persists Lapis
++        this.setLapis(input.getIntOr("Purpur.Lapis", 0), false); // Purpur - Enchantment Table Persists Lapis // Leaf - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
+     }
+ 
+     public static void bookAnimationTick(final Level level, final BlockPos worldPosition, final BlockState state, final EnchantingTableBlockEntity entity) {
+@@ -140,20 +147,38 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable
+     }
+ 
+     // Purpur start - Enchantment Table Persists Lapis
++    // Leaf start - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
++    public void setLapis(int lapis) {
++        this.setLapis(lapis, true);
++    }
++
++    private void setLapis(int lapis, boolean setChanged) {
++        net.minecraft.world.item.ItemStack stack = lapis > 0
++            ? new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LAPIS_LAZULI, lapis)
++            : net.minecraft.world.item.ItemStack.EMPTY;
++        if (setChanged) {
++            this.lapis.setItem(0, stack);
++        } else {
++            if (!stack.isEmpty()) {
++                stack.limitSize(this.lapis.getMaxStackSize(stack));
++            }
++            this.lapis.getItems().set(0, stack);
++        }
++    }
++
+     public int getLapis() {
+-        return this.lapis;
++        return this.lapis.getItem(0).getCount();
+     }
+ 
+-    public void setLapis(int lapis) {
+-        this.lapis = lapis;
++    public net.minecraft.world.Container getLapisContainer() {
++        return this.lapis;
+     }
++    // Leaf end - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
+ 
+     @Override
+     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+         super.preRemoveSideEffects(pos, state);
+-        if (this.level != null && this.level.purpurConfig.enchantmentTableLapisPersists) {
+-            net.minecraft.world.Containers.dropItemStack(this.level, pos.getX(), pos.getY(), pos.getZ(), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LAPIS_LAZULI, this.getLapis()));
+-        }
++        if (this.level != null) net.minecraft.world.Containers.dropContents(this.level, pos, this.lapis); // Leaf - Fix Pufferfish and Purpur patches - Fix persistent enchanting table lapis duplication
+     }
+     // Purpur end - Enchantment Table Persists Lapis
+ }
+diff --git a/org/purpurmc/purpur/PurpurWorldConfig.java b/org/purpurmc/purpur/PurpurWorldConfig.java
+index f5e297a13a1bb2b5b97dc8b0049b0e036f826088..362157868f03d6f3cc59038a1e20e4ed55f69cce 100644
+--- a/org/purpurmc/purpur/PurpurWorldConfig.java
++++ b/org/purpurmc/purpur/PurpurWorldConfig.java
+@@ -2552,6 +2552,13 @@ public class PurpurWorldConfig {
+         }
+         piglinTakeDamageFromWater = getBoolean("mobs.piglin.takes-damage-from-water", piglinTakeDamageFromWater);
+         piglinPortalSpawnModifier = getInt("mobs.piglin.portal-spawn-modifier", piglinPortalSpawnModifier);
++        // Leaf start - Fix Pufferfish and Purpur patches - better input sanitization
++        if (piglinPortalSpawnModifier < 1) {
++            piglinPortalSpawnModifier = 1;
++            log(Level.WARNING, "mobs.piglin.portal-spawn-modifier is set to below minimum allowed value of 1");
++            log(Level.WARNING, "Using value of 1 to prevent issues");
++        }
++        // Leaf end - Fix Pufferfish and Purpur patches - better input sanitization
+         piglinAlwaysDropExp = getBoolean("mobs.piglin.always-drop-exp", piglinAlwaysDropExp);
+         piglinIgnoresArmorWithGoldTrim = getBoolean("mobs.piglin.ignores-armor-with-gold-trim", piglinIgnoresArmorWithGoldTrim);
+         if (PurpurConfig.version < 47) {

@@ -20,10 +20,10 @@ launcher can very easily fill a chunk.
 Prevent saving Fireworks so that chunk unloads will wipe a chunks fireworks in this case.
 
 diff --git a/net/minecraft/world/entity/projectile/FireworkRocketEntity.java b/net/minecraft/world/entity/projectile/FireworkRocketEntity.java
-index 5b61c20fcac6825a1891c674870f40074eff22d3..a0472e522bfe57a96c7403c2076fb5145f00d08a 100644
+index cbf8cc463de1b94da1c2d898de49de1b2e5a0efd..fb26eef76c4d322d57f27e930ede81b7b3ba5587 100644
 --- a/net/minecraft/world/entity/projectile/FireworkRocketEntity.java
 +++ b/net/minecraft/world/entity/projectile/FireworkRocketEntity.java
-@@ -350,4 +350,11 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
+@@ -348,4 +348,11 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
          double dz = hurtEntity.position().z - this.position().z;
          return DoubleDoubleImmutablePair.of(dx, dz);
      }

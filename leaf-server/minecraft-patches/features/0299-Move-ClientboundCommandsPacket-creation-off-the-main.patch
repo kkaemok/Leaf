@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: purpurcof <purpurcof@users.noreply.github.com>
+Date: Mon, 27 Jul 2026 12:00:00 +0300
+Subject: [PATCH] Move ClientboundCommandsPacket creation off the main thread
+
+Build the packet on the async command sending pool to avoid
+enumerateNodes()/createEntries() lag on login with many plugin commands.
+
+diff --git a/net/minecraft/commands/Commands.java b/net/minecraft/commands/Commands.java
+index f3c15563460113b8bd573a9e2b8bb6ca43952cc6..e6e5d4cd8e98aedefc310767dfc36b03fc8bc50b 100644
+--- a/net/minecraft/commands/Commands.java
++++ b/net/minecraft/commands/Commands.java
+@@ -481,7 +481,16 @@ public class Commands {
+                     }
+                 } // Gale - Purpur - skip PlayerCommandSendEvent if there are no listeners
+ 
+-                player.connection.send(new net.minecraft.network.protocol.game.ClientboundCommandsPacket(usableCommandRoot, SuggestionBox.COMMAND_NODE_INSPECTOR));
++                // Leaf start - Move ClientboundCommandsPacket creation off the main thread
++                final net.minecraft.server.MinecraftServer server = net.minecraft.server.MinecraftServer.getServer();
++                final net.minecraft.server.network.ServerGamePacketListenerImpl connection = player.connection;
++                COMMAND_SENDING_POOL.execute(() -> {
++                    final var packet = new net.minecraft.network.protocol.game.ClientboundCommandsPacket(usableCommandRoot, SuggestionBox.COMMAND_NODE_INSPECTOR);
++                    if (!server.isStopped()) {
++                        server.execute(() -> connection.send(packet));
++                    }
++                });
++                // Leaf end - Move ClientboundCommandsPacket creation off the main thread
+             });
+         });
+         // Paper end - Perf: Async command map building

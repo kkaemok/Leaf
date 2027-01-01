@@ -1,0 +1,154 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: etil2jz <81570777+etil2jz@users.noreply.github.com>
+Date: Tue, 2 Aug 2022 14:48:12 +0200
+Subject: [PATCH] Mirai: Configurable chat message signatures
+
+Fixed & Updated by Dreeam-qwq
+Original license: GPL-3.0-only
+Original project: https://github.com/Dreeam-qwq/Mirai
+
+Original license: GPL-3.0-only
+Original project: https://github.com/etil2jz/Mirai
+
+diff --git a/net/minecraft/network/protocol/game/ClientboundLoginPacket.java b/net/minecraft/network/protocol/game/ClientboundLoginPacket.java
+index 924a58eff3b3be72e211b78eb5b756ed19bb28e5..c50c0db209542d1bfa422d68b9b99d957ebd9ef2 100644
+--- a/net/minecraft/network/protocol/game/ClientboundLoginPacket.java
++++ b/net/minecraft/network/protocol/game/ClientboundLoginPacket.java
+@@ -49,7 +49,7 @@ public record ClientboundLoginPacket(
+         ByteBufCodecs.BOOL,
+         ClientboundLoginPacket::onlineMode,
+         ByteBufCodecs.BOOL,
+-        ClientboundLoginPacket::enforcesSecureChat,
++        packet -> !org.dreeam.leaf.config.modules.network.ChatMessageSignature.enabled || packet.enforcesSecureChat(), // Leaf - Mirai - Configurable chat message signatures
+         ClientboundLoginPacket::new
+     );
+ 
+diff --git a/net/minecraft/network/protocol/game/ServerboundChatPacket.java b/net/minecraft/network/protocol/game/ServerboundChatPacket.java
+index b758f2d913b5539362d228b04d4c9bb87e8c8482..e40c1356779c7293f240c7276e85d2a6ee217de2 100644
+--- a/net/minecraft/network/protocol/game/ServerboundChatPacket.java
++++ b/net/minecraft/network/protocol/game/ServerboundChatPacket.java
+@@ -20,7 +20,7 @@ public record ServerboundChatPacket(String message, Instant timeStamp, long salt
+         ByteBufCodecs.LONG,
+         ServerboundChatPacket::salt,
+         MessageSignature.STREAM_CODEC.apply(ByteBufCodecs::optional),
+-        ServerboundChatPacket::signature,
++        packet -> org.dreeam.leaf.config.modules.network.ChatMessageSignature.enabled ? packet.signature() : Optional.empty(), // Leaf - Mirai - Configurable chat message signatures
+         LastSeenMessages.Update.STREAM_CODEC,
+         ServerboundChatPacket::lastSeenMessages,
+         ServerboundChatPacket::new
+diff --git a/net/minecraft/network/protocol/status/ServerStatus.java b/net/minecraft/network/protocol/status/ServerStatus.java
+index fffb0a9d8c55c861910883fa0fde2f3c753d639a..9c52622991a0b369fb44e1dbea69fd4d4b7773bd 100644
+--- a/net/minecraft/network/protocol/status/ServerStatus.java
++++ b/net/minecraft/network/protocol/status/ServerStatus.java
+@@ -20,10 +20,14 @@ public record ServerStatus(
+     Optional<ServerStatus.Version> version,
+     Optional<ServerStatus.Favicon> favicon,
+     boolean enforcesSecureChat,
+-    Optional<String> contact
++    Optional<String> contact,
++    boolean preventsChatReports // Leaf - Mirai - Configurable chat message signatures
+ ) {
+     public static final Codec<ServerStatus> CODEC = RecordCodecBuilder.create(
+-        i -> i.group(
++        // Leaf start - Mirai - Configurable chat message signatures
++        i ->
++            org.dreeam.leaf.config.modules.network.ChatMessageSignature.enabled
++            ? i.group(
+                 ComponentSerialization.CODEC.lenientOptionalFieldOf("description", CommonComponents.EMPTY).forGetter(ServerStatus::description),
+                 ServerStatus.Players.CODEC.lenientOptionalFieldOf("players").forGetter(ServerStatus::players),
+                 ServerStatus.Version.CODEC.lenientOptionalFieldOf("version").forGetter(ServerStatus::version),
+@@ -32,8 +36,32 @@ public record ServerStatus(
+                 Codec.STRING.lenientOptionalFieldOf("contact").forGetter(ServerStatus::contact)
+             )
+             .apply(i, ServerStatus::new)
++            : i.group(
++                ComponentSerialization.CODEC.lenientOptionalFieldOf("description", CommonComponents.EMPTY).forGetter(ServerStatus::description),
++                ServerStatus.Players.CODEC.lenientOptionalFieldOf("players").forGetter(ServerStatus::players),
++                ServerStatus.Version.CODEC.lenientOptionalFieldOf("version").forGetter(ServerStatus::version),
++                ServerStatus.Favicon.CODEC.lenientOptionalFieldOf("favicon").forGetter(ServerStatus::favicon),
++                Codec.BOOL.lenientOptionalFieldOf("enforcesSecureChat", false).forGetter(x -> true),
++                Codec.STRING.lenientOptionalFieldOf("contact").forGetter(ServerStatus::contact),
++                Codec.BOOL.lenientOptionalFieldOf("preventsChatReports", false).forGetter(x -> true)
++                )
++            .apply(i, ServerStatus::new)
++            // Leaf end- Mirai - Configurable chat message signatures
+     );
+ 
++    // Leaf start - Mirai - Configurable chat message signatures
++    public ServerStatus(
++        final Component description,
++        final Optional<ServerStatus.Players> players,
++        final Optional<ServerStatus.Version> version,
++        final Optional<ServerStatus.Favicon> favicon,
++        final boolean enforcesSecureChat,
++        final Optional<String> contact
++    ) {
++        this(description, players, version, favicon, enforcesSecureChat, contact, false);
++    }
++    // Leaf end- Mirai - Configurable chat message signatures
++
+     public record Favicon(byte[] iconBytes) {
+         private static final String PREFIX = "data:image/png;base64,";
+         public static final Codec<ServerStatus.Favicon> CODEC = Codec.STRING.comapFlatMap(string -> {
+diff --git a/net/minecraft/server/dedicated/DedicatedServer.java b/net/minecraft/server/dedicated/DedicatedServer.java
+index e6bb0ee7086fe21cdd7474757e86de6483f374fd..826225312abb76507c6c86d3495058aebf8021fd 100644
+--- a/net/minecraft/server/dedicated/DedicatedServer.java
++++ b/net/minecraft/server/dedicated/DedicatedServer.java
+@@ -828,6 +828,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+ 
+     @Override
+     public boolean enforceSecureProfile() {
++        if (!org.dreeam.leaf.config.modules.network.ChatMessageSignature.enabled) return false; // Leaf - Mirai - Configurable chat message signatures
+         DedicatedServerProperties properties = this.getProperties();
+         // Paper start - Add setting for proxy online mode status
+         return properties.enforceSecureProfile
+diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+index 73502de1f67572131060a74e3979df0e65d3cf72..9d6ddda1088d4b04c51fbd883efe2c8fb7835833 100644
+--- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
++++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+@@ -2980,10 +2980,22 @@ public class ServerGamePacketListenerImpl
+ 
+     public void sendPlayerChatMessage(final PlayerChatMessage message, final ChatType.Bound chatType) {
+         // CraftBukkit start - SPIGOT-7262: if hidden we have to send as disguised message. Query whether we should send at all (but changing this may not be expected).
+-        if (!this.getCraftPlayer().canSeePlayer(message.link().sender())) {
+-            this.sendDisguisedChatMessage(message.decoratedContent(), chatType);
++        // Leaf start - Mirai - Configurable chat message signatures
++        final boolean canSeeSender = this.getCraftPlayer().canSeePlayer(message.link().sender());
++        if (!canSeeSender || !org.dreeam.leaf.config.modules.network.ChatMessageSignature.enabled) {
++            final @Nullable Component content = message.filterMask().isEmpty()
++                ? message.decoratedContent()
++                : message.filterMask().applyWithFormatting(message.signedContent());
++            if (content != null) {
++                if (canSeeSender) {
++                    this.send(new ClientboundSystemChatPacket(chatType.decorate(content), false));
++                } else {
++                    this.sendDisguisedChatMessage(content, chatType);
++                }
++            }
+             return;
+         }
++        // Leaf end - Mirai - Configurable chat message signatures
+         // CraftBukkit end
+         // Paper start - Ensure that client receives chat packets in the same order that we add into the message signature cache
+         synchronized (this.messageSignatureCache) {
+diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
+index b10ba029a3e98b53f7389dbdef7c610579751d15..fa39558f3a7c25e63a6b0e55c83c69557cc672a5 100644
+--- a/net/minecraft/server/players/PlayerList.java
++++ b/net/minecraft/server/players/PlayerList.java
+@@ -1253,7 +1253,7 @@ public abstract class PlayerList {
+     public void broadcastChatMessage(final PlayerChatMessage message, final Predicate<ServerPlayer> isFiltered, final @Nullable ServerPlayer senderPlayer, final ChatType.Bound chatType, final @Nullable Function<net.kyori.adventure.audience.Audience, Component> unsignedFunction) {
+         // Paper end
+         boolean trusted = this.verifyChatTrusted(message);
+-        this.server.logChatMessage((unsignedFunction == null ? message.decoratedContent() : unsignedFunction.apply(this.server.console)), chatType, trusted || !org.dreeam.leaf.config.modules.misc.LogToConsole.Chat.notSecureMarker ? null : "Not Secure"); // Paper // Gale - do not log Not Secure marker
++        this.server.logChatMessage((unsignedFunction == null ? message.decoratedContent() : unsignedFunction.apply(this.server.console)), chatType, trusted || !org.dreeam.leaf.config.modules.network.ChatMessageSignature.enabled || !org.dreeam.leaf.config.modules.misc.LogToConsole.Chat.notSecureMarker ? null : "Not Secure"); // Paper // Gale - do not log Not Secure marker // Leaf - Mirai - Configurable chat message signatures
+         OutgoingChatMessage tracked = OutgoingChatMessage.create(message);
+         boolean wasFullyFiltered = false;
+ 
+@@ -1278,6 +1278,7 @@ public abstract class PlayerList {
+     }
+ 
+     public boolean verifyChatTrusted(final PlayerChatMessage message) {
++        if (!org.dreeam.leaf.config.modules.network.ChatMessageSignature.enabled) return true; // Leaf - Mirai - Configurable chat message signatures
+         return message.hasSignature() && !message.hasExpiredServer(Instant.now());
+     }
+ 

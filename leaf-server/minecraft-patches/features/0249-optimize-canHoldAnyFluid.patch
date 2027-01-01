@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: hayanesuru <hayanesuru@outlook.jp>
+Date: Thu, 9 Oct 2025 18:32:43 +0900
+Subject: [PATCH] optimize canHoldAnyFluid
+
+
+diff --git a/net/minecraft/world/level/material/FlowingFluid.java b/net/minecraft/world/level/material/FlowingFluid.java
+index 2cebf9e3a5dfef0d9144231b9fef94a3487a6030..3eb49c00d8a15d73070b914ef549f1153261ad5e 100644
+--- a/net/minecraft/world/level/material/FlowingFluid.java
++++ b/net/minecraft/world/level/material/FlowingFluid.java
+@@ -490,7 +490,7 @@ public abstract class FlowingFluid extends Fluid {
+         final FluidState testFluidState
+     ) {
+         return !this.isSourceBlockOfThisType(testFluidState)
+-            && canHoldAnyFluid(testState)
++            && (testState.tagFlag & org.dreeam.leaf.util.BlockMasks.CAN_HOLD_ANY_FLUID) != 0 // Leaf - optimize canHoldAnyFluid
+             && canPassThroughWall(direction, level, sourcePos, sourceState, testPos, testState);
+     }
+ 
+@@ -562,7 +562,7 @@ public abstract class FlowingFluid extends Fluid {
+     }
+ 
+     private static boolean canHoldFluid(final BlockGetter level, final BlockPos pos, final BlockState state, final FluidState newFluid) {
+-        return canHoldAnyFluid(state) && canHoldSpecificFluid(level, pos, state, newFluid);
++        return (state.tagFlag & org.dreeam.leaf.util.BlockMasks.CAN_HOLD_ANY_FLUID) != 0 && canHoldSpecificFluid(level, pos, state, newFluid); // Leaf - optimize canHoldAnyFluid
+     }
+ 
+     private static boolean canHoldSpecificFluid(final BlockGetter level, final BlockPos pos, final BlockState state, final FluidState newFluid) {

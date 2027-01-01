@@ -37,15 +37,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 diff --git a/net/minecraft/server/level/WorldGenRegion.java b/net/minecraft/server/level/WorldGenRegion.java
-index 6f3b53b40df0263656dc195c82265de8374155d2..d820f0622b8deabbbd85ede845ca2f827b198ca0 100644
+index 3f1184201297688f56cf6435425688520ad6b2a7..9fc4f91af969f9c99669e64515864992bf81d331 100644
 --- a/net/minecraft/server/level/WorldGenRegion.java
 +++ b/net/minecraft/server/level/WorldGenRegion.java
-@@ -378,7 +378,7 @@ public class WorldGenRegion implements WorldGenLevel {
+@@ -367,7 +367,7 @@ public class WorldGenRegion implements WorldGenLevel {
              int chunkX = SectionPos.blockToSectionCoord(pos.getX());
              int chunkZ = SectionPos.blockToSectionCoord(pos.getZ());
              // Paper start - Buffer OOB setBlock calls
 -            if (!hasSetFarWarned) {
 +            if (org.dreeam.leaf.config.modules.misc.LogToConsole.setBlockInFarChunk && !hasSetFarWarned) { // Gale - Purpur - do not log setBlock in far chunks
-             Util.logAndPauseIfInIde(
+             DevUtil.logAndPauseIfInIde(
                  "Detected setBlock in a far chunk ["
                      + chunkX

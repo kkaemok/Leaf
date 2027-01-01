@@ -1,12 +1,13 @@
 --- a/paper-server/build.gradle.kts
 +++ b/paper-server/build.gradle.kts
-@@ -8,34 +_,53 @@
+@@ -9,35 +_,54 @@
      `maven-publish`
      idea
      id("io.papermc.paperweight.core")
 -    id("io.papermc.paperweight.paper-checkstyle")
 +    //id("io.papermc.paperweight.paper-checkstyle") // Leaf - Disable Paper checkstyle
      id("io.papermc.fill.gradle") version "1.0.14"
+     id("xyz.jpenilla.run-paper") version "3.2.0" apply false
 +    id("cn.dreeam.leaper") version "1.0.2" // Leaf - Use leafclip
  }
  
@@ -14,7 +15,7 @@
 +val leafMavenPublicUrl = "https://maven.leafmc.one/snapshots/" // Leaf - project setup - Add publish repo
  
  dependencies {
-     mache("io.papermc:mache:26.3+build.2")
+     mache("io.papermc:mache:26.4.1+build.1")
 -    paperclip("io.papermc:paperclip:3.0.4")
 +    // Leaf - Use leafclip - paperclip is included in QuantumLeaper
  }
@@ -36,9 +37,9 @@
 +    activeFork = leaf
 +    // Leaf end - project setup
 +
-     updatingMinecraft {
-         //oldPaperCommit = "e5fe71723e2ffde7cc9fafc085ac3bb73e63175e"
-     }
+     //updatingMinecraft {
+     //    oldPaperCommit = "26e0e6344fe7625e70cdf32b89e7aea11d6fb3b2"
+     //}
  }
  
 +// Leaf - Disable Paper checkstyle
@@ -56,11 +57,10 @@
      )
  }
  
-@@ -91,7 +_,22 @@
+@@ -93,6 +_,26 @@
      }
  }
  
--val log4jPlugins = sourceSets.create("log4jPlugins")
 +// Leaf start - project setup
 +sourceSets {
 +    main {
@@ -77,10 +77,14 @@
 +    java { srcDir("../paper-server/src/log4jPlugins/java") }
 +}
 +// Leaf end - project setup
- configurations.named(log4jPlugins.compileClasspathConfigurationName) {
-     extendsFrom(configurations.compileClasspath.get())
- }
-@@ -114,7 +_,17 @@
++configurations.named(log4jPlugins.compileClasspathConfigurationName) {
++    extendsFrom(configurations.compileClasspath.get())
++}
++val alsoShade: Configuration = configurations.create("alsoShade")
+ 
+ configurations.consumable("runtimeConfiguration") {
+     attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+@@ -111,7 +_,17 @@
  }
  
  dependencies {
@@ -99,19 +103,27 @@
      implementation(platform("ca.spottedleaf.leafpile:bom:1.3.3"))
      implementation("ca.spottedleaf.leafpile:common")
      implementation("ca.spottedleaf.leafpile:concurrentutil")
-@@ -135,14 +_,20 @@
-     runtimeOnly(log4jPlugins.output)
-     alsoShade(log4jPlugins.output)
+@@ -122,6 +_,17 @@
+     implementation("io.papermc.pearl:pearl-console-log4j")
+     implementation("net.kyori:adventure-text-serializer-ansi")
  
--    implementation("com.velocitypowered:velocity-native:4.1.0") {
-+    implementation("com.velocitypowered:velocity-native:4.3.2-20261103.192818-3") { // Leaf - Bump Dependencies
++    /*
++      Required to add the missing Log4j2Plugins.dat file from log4j-core
++      which has been removed by Mojang. Without it, log4j has to classload
++      all its classes to check if they are plugins.
++      Scanning takes about 1-2 seconds so adding this speeds up the server start.
++     */
++    implementation("org.apache.logging.log4j:log4j-core:2.26.0")
++    log4jPlugins.annotationProcessorConfigurationName("org.apache.logging.log4j:log4j-core:2.26.0") // Needed to generate meta for our Log4j plugins
++    runtimeOnly(log4jPlugins.output)
++    alsoShade(log4jPlugins.output)
++
+     implementation("io.papermc.crumple:crumple:1.0.0") {
          isTransitive = false
      }
--    implementation("io.netty:netty-codec-haproxy:4.2.16.Final") // Add support for proxy protocol
-+    implementation("io.netty:netty-codec-haproxy:4.2.17.Final") // Add support for proxy protocol
-     implementation("org.apache.logging.log4j:log4j-iostreams:2.26.0")
+@@ -130,6 +_,12 @@
      implementation("org.ow2.asm:asm-commons:9.11.1")
-     implementation("org.spongepowered:configurate-yaml:4.2.0")
+     implementation("org.geysermc.configurate:configurate-yaml:4.3.0")
  
 +    // Purpur start
 +    implementation("org.mozilla:rhino-runtime:1.7.15.1")
@@ -122,7 +134,7 @@
      // Deps that were previously in the API but have now been moved here for backwards compat, eventually to be removed
      runtimeOnly("commons-lang:commons-lang:2.6")
      runtimeOnly("org.xerial:sqlite-jdbc:3.49.1.0")
-@@ -153,40 +_,57 @@
+@@ -140,40 +_,57 @@
      }
  
      testImplementation("io.github.classgraph:classgraph:4.8.184") // For mob goal test
@@ -151,7 +163,7 @@
 +    implementation("me.lucko:spark-api:0.1-dev-284ead8-20260826.125727-1")
 +    implementation("me.lucko:spark-paper:1.10-dev-284ead8-20260826.125812-1")
 +
-+    implementation("io.netty:netty-all:4.2.17.Final")
++    implementation("io.netty:netty-all:4.2.19.Final")
 +    // Leaf end - Bump Dependencies
 +}
 +
@@ -195,7 +207,44 @@
              "Build-Number" to (build ?: ""),
              "Build-Time" to buildTime.toString(),
              "Git-Branch" to gitBranch,
-@@ -264,7 +_,7 @@
+@@ -190,6 +_,15 @@
+     options.compilerArgs.add("-parameters")
+ }
+ 
++tasks.named<JavaCompile>(log4jPlugins.compileJavaTaskName) {
++    options.compilerArgs.addAll(
++        listOf(
++            "-Alog4j.graalvm.groupId=${project.group}",
++            "-Alog4j.graalvm.artifactId=${project.name}"
++        )
++    )
++}
++
+ // Bump compile tasks to 1GB memory to avoid OOMs
+ tasks.withType<JavaCompile>().configureEach {
+     options.forkOptions.memoryMaximumSize = "1G"
+@@ -204,6 +_,20 @@
+     dependsOn(scanJarForBadCalls)
+ }
+ 
++// Use TCA for console improvements
++tasks.jar {
++    val archiveOperations = services.archiveOperations
++    from(alsoShade.elements.map {
++        it.map { f ->
++            if (f.asFile.isFile) {
++                archiveOperations.zipTree(f.asFile)
++            } else {
++                f.asFile
++            }
++        }
++    })
++}
++
+ tasks.test {
+     include("**/**TestSuite.class")
+     workingDir = temporaryDir
+@@ -228,7 +_,7 @@
      )
  }
  
@@ -204,23 +253,24 @@
  idea {
      module {
          generatedSourceDirs.add(generatedDir.toFile())
-@@ -316,6 +_,8 @@
-     val memoryGb = providers.gradleProperty("paper.runMemoryGb").getOrElse("2")
+@@ -275,6 +_,9 @@
      minHeapSize = "${memoryGb}G"
      maxHeapSize = "${memoryGb}G"
+ 
 +    jvmArgs("--enable-preview") // Gale - enable preview features for development runs
 +    jvmArgs("--add-modules=jdk.incubator.vector") // Gale - Pufferfish - SIMD support
++
+     block(this)
+ }
  
-     doFirst {
-         workingDir.mkdirs()
-@@ -346,6 +_,14 @@
+@@ -301,6 +_,14 @@
      mainClass.set(null as String?)
  }
  
 +// Leaf start - Use leafclip
 +tasks.registerRunTask("runLeafclip") {
 +    description = "Spin up a test server from the Mojang mapped Paperclip jar"
-+    classpath(tasks.createLeafclipJar.flatMap { it.outputZip }) // Leaf - Use leafclip
++    runClasspath.from(tasks.createLeafclipJar.flatMap { it.outputZip }) // Leaf - Use leafclip
 +    mainClass.set(null as String?)
 +}
 +// Leaf end - Use leafclip
@@ -228,7 +278,7 @@
  fill {
      project("paper")
      versionFamily(paperweight.minecraftVersion.map { it.split(".", "-").takeWhile { part -> part.toIntOrNull() != null }.take(2).joinToString(".") })
-@@ -356,9 +_,54 @@
+@@ -311,9 +_,54 @@
  
          downloads {
              register("server:default") {

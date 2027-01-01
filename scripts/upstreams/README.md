@@ -57,3 +57,22 @@ bash scripts/upstreams/verify.sh
 ## Local runtime smoke test
 
 Only after accepting the Minecraft EULA, use a fresh disposable directory containing your authorized `eula.txt`. Keep the server bound to loopback. Run `python3 scripts/upstreams/smoke.py /absolute/path/to/server.jar /absolute/path/to/directory 26.4.1`. The script creates server.properties exclusively and uses port 25580 unless you pass `--port`. It waits for startup, probes Java status, writes a scoreboard marker, flushes, stops, starts again, reads the marker and stops. Inspect first.log and second.log for exceptions. A successful status ping does not test login, proxy forwarding, chunk behavior or plugin compatibility.
+
+For a protocol 779 gameplay check, pass `--gameplay` to the smoke command. Use a JDK and a new, isolated test directory. The runner supplies a minimal loader configuration with automatic updates disabled when no loader configuration exists. The gameplay option creates a local offline-mode server on IPv4 loopback with a one-entry allowlist, so never reuse its properties for a public server. It runs a synthetic Java client, handles compressed play traffic, summons a cow and zombie, teleports the player, checks entity and chunk packets, places a diamond block and verifies both the block and scoreboard after restart. A chunk forget packet only proves that the server told the client to drop a chunk. Check server-side unload events separately. The probe does not sign in to Microsoft, render the game or validate every packet. Recheck packet IDs and layouts against the pinned sources before using another Minecraft version.
+
+## 26.4.1 migration notes
+
+The reviewed starting point is Leaf `dd68f94b` with Paper `1f0289c0` and the Purpur import at `f819952d`. The target uses Paper `f882058a` as the sole Paperweight upstream. Its common ancestor with the old pin is `d03ab77e`. Purpur `15e52b88` uses that same target. The first Minecraft patch tracks the Purpur files and features with Leaf-specific exclusions recorded in the commit message. Preserve those exclusions when reimporting. Keep the old tag and applied histories available until test worlds have passed migration.
+
+Six original hooks have archived copies under `leaf-archived-patches/removed/26.4.1`. The original numbers below identify the 26.3 sources before regeneration.
+
+| Layer and original number | Reason and location to review |
+| --- | --- |
+| Paper server 0064 | CraftServer no longer supplies a biome zoom seed. WorldOptions and RandomState retain the cached value for ServerLevel and chunk generation. |
+| Minecraft 0046 | LivingEntity.updateFrozenEffectMovementSpeedPenalty checks ticks directly. There is no landing block query to avoid. |
+| Minecraft 0153 | OreFeature.doPlace now uses column bounds. The tested BitSet allocation is absent. |
+| Minecraft 0161 | ServerStatsCounter.sendStats directly iterates the dirty set and clears it after collecting values. |
+| Minecraft 0258 | Entity no longer normalizes a vector for a separate fall-distance ray cast. Review onInsideBlock and its center intersection predicate. |
+| Minecraft 0290 | EntityFluidInteraction now keeps a reusable accumulator per fluid tracker. It no longer allocates the tag-keyed map. The retired two-fluid helper is archived alongside this patch. |
+
+These are source comparisons. Check the affected behavior after every upstream change. In particular, 26.4 stores per-block biome values in chunk sections. The optional Leaf lookup uses loaded chunk data before falling back to the normal resolver. A 26.3 cache keyed by quart coordinates cannot represent those per-block values. Review configuration migrations against Paper's legacy Spigot and Bukkit import code. Use copies of worlds and preserve the original installation for rollback.

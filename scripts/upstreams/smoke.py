@@ -64,9 +64,14 @@ def run(args, first):
         def wait_for(needle):
             deadline = time.monotonic() + 300
             while time.monotonic() < deadline:
-                line = lines.get(timeout=max(0.1, deadline - time.monotonic()))
+                try:
+                    line = lines.get(timeout=max(0.1, deadline - time.monotonic()))
+                except queue.Empty:
+                    raise TimeoutError(needle) from None
                 if line is None:
                     raise RuntimeError("Server exited waiting for " + needle)
+                if "LeafProbe lost connection:" in line and "Internal Exception" in line:
+                    raise RuntimeError(line)
                 if needle in line:
                     return
             raise TimeoutError(needle)
@@ -75,6 +80,7 @@ def run(args, first):
             proc.stdin.write(command + "\n")
             proc.stdin.flush()
 
+        client = None
         thread = threading.Thread(target=consume)
         thread.start()
         try:
@@ -83,6 +89,28 @@ def run(args, first):
             print(version)
             if args.version not in version["name"].split():
                 raise RuntimeError("Unexpected version")
+            if args.gameplay and first:
+                client = subprocess.Popen(["java", str(Path(__file__).with_name("Protocol779.java").resolve()),
+                                           str(args.port)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                          text=True, cwd=args.directory)
+                wait_for("LeafProbe joined the game")
+                time.sleep(3)
+                send("execute at LeafProbe run summon minecraft:cow ~ ~ ~")
+                send("execute at LeafProbe run summon minecraft:zombie ~2 ~ ~")
+                time.sleep(5)
+                send("tp LeafProbe 512 102 512")
+                send("forceload add 512 512")
+                time.sleep(6)
+                send("setblock 512 100 512 minecraft:diamond_block")
+                output, _ = client.communicate(timeout=70)
+                print(output)
+                if client.returncode or "PASS protocol=779" not in output:
+                    raise RuntimeError("Client probe failed")
+            if args.gameplay:
+                send("execute if block 512 100 512 minecraft:diamond_block run say leaf-block-persisted")
+                wait_for("leaf-block-persisted")
+                if not first:
+                    send("forceload remove 512 512")
             if first:
                 send("scoreboard objectives add leaf_smoke dummy")
                 send("scoreboard players set marker leaf_smoke 731")
@@ -94,6 +122,9 @@ def run(args, first):
             if proc.wait(timeout=120) != 0:
                 raise RuntimeError("Unclean exit")
         finally:
+            if client is not None and client.poll() is None:
+                client.terminate()
+                client.wait(timeout=20)
             if proc.poll() is None:
                 proc.terminate()
                 try:
@@ -110,11 +141,26 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("version")
     parser.add_argument("--port", type=int, default=25580)
+    parser.add_argument("--gameplay", action="store_true",
+                        help="Use a disposable loopback-only offline 26.4.1 test with a synthetic Java player")
     args = parser.parse_args()
     if not args.jar.is_file() or not (args.directory / "eula.txt").is_file():
         parser.error("Supply a server jar and an authorized test directory containing eula.txt")
+    if (args.directory / "server.properties").exists():
+        parser.error("Use a fresh directory without server.properties")
+    if args.gameplay:
+        if args.version != "26.4.1" or (args.directory / "world").exists():
+            parser.error("The gameplay probe requires a fresh 26.4.1 test world")
+        with (args.directory / "whitelist.json").open("x") as out:
+            json.dump([{"uuid": "cef85035-2e3c-354a-a456-7911d9498be1", "name": "LeafProbe"}], out)
+    loader = args.directory / "config" / "leaf-loader.yml"
+    if not loader.exists():
+        loader.parent.mkdir(exist_ok=True)
+        loader.write_text("auto-update:\n  enabled: false\n")
     with (args.directory / "server.properties").open("x") as out:
         out.write(f"server-ip=127.0.0.1\nserver-port={args.port}\nlevel-seed=731\n"
                   "view-distance=4\nsimulation-distance=4\nenable-status=true\n")
+        if args.gameplay:
+            out.write("online-mode=false\nenforce-secure-profile=false\nwhite-list=true\n")
     for first in (True, False):
         run(args, first)

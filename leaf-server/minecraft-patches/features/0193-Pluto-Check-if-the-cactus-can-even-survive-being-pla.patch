@@ -18,7 +18,7 @@ Setting the gamerule "doTileDrop" to false was to simulate a server that has chu
 Note: This might increase the item output of a cacti farm, though in theory it should act the same as vanilla.
 
 diff --git a/net/minecraft/world/level/block/CactusBlock.java b/net/minecraft/world/level/block/CactusBlock.java
-index a69f54647775dc64bb476e474fb4ed98386a2ef6..e2f183dc52cf69153fdcf692442e182cfecaec31 100644
+index a69f54647775dc64bb476e474fb4ed98386a2ef6..c06ce47744f30a212004b6e92de20d718d6684fb 100644
 --- a/net/minecraft/world/level/block/CactusBlock.java
 +++ b/net/minecraft/world/level/block/CactusBlock.java
 @@ -45,24 +45,45 @@ public class CactusBlock extends Block implements BonemealableBlock { // Purpur
@@ -61,7 +61,7 @@ index a69f54647775dc64bb476e474fb4ed98386a2ef6..e2f183dc52cf69153fdcf692442e182c
 +                if (org.dreeam.leaf.config.modules.opt.CheckSurvivalBeforeGrowth.cactusCheckSurvivalBeforeGrowth && !canSurvive(level, above = pos.above())) { // Pluto - Decrease chunk/block lookups
 +                    level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, above, Block.getId(state));
 +                    // We're going to fake the block breaking to match vanilla standards.
-+                    for (net.minecraft.world.item.ItemStack drop : Block.getDrops(state, level, pos, null)) { // Use base cactus since we don't place a block
++                    for (net.minecraft.world.item.ItemStack drop : Block.getDrops(state, level, pos, null, null, net.minecraft.world.item.ItemStack.EMPTY)) { // Use base cactus since we don't place a block
 +                        Block.popResource(level, above, drop);
 +                    }
 +                    level.setBlock(pos, state.setValue(CactusBlock.AGE, 0), Block.UPDATE_NONE);

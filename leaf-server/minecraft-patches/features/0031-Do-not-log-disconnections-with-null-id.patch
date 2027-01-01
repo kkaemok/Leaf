@@ -17,7 +17,7 @@ Licensed under: GPL-3.0-only (https://www.gnu.org/licenses/gpl-3.0.html)
 This can help to hide annoying scanning bots from showing up in console.
 
 diff --git a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
-index 442383ae10d364f16cd9bbb957737db115fb0a74..76b63de248d4e9e80f7704753a1aead2421e234a 100644
+index 442383ae10d364f16cd9bbb957737db115fb0a74..f720f489c17c4f71a255ac54fe1c2c045954ca98 100644
 --- a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
 @@ -147,6 +147,14 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
@@ -25,7 +25,7 @@ index 442383ae10d364f16cd9bbb957737db115fb0a74..76b63de248d4e9e80f7704753a1aead2
      public void disconnect(final Component component) {
          try {
 +            // Gale start - Pufferfish - do not log disconnections with null id
-+            if (!org.dreeam.leaf.config.modules.misc.LogToConsole.nullIdDisconnections && this.authenticatedProfile != null && this.authenticatedProfile.id() == null) {
++            if (!org.dreeam.leaf.config.modules.misc.LogToConsole.nullIdDisconnections && this.resolvedUserProfile != null && this.resolvedUserProfile.id() == null) {
 +                String reasonString = component.getString();
 +                if ("Disconnected".equals(reasonString) || Component.translatable("multiplayer.disconnect.generic").getString().equals(reasonString)) {
 +                    return;

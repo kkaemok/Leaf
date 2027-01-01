@@ -18,7 +18,7 @@ index ae4d462642207c80ad7470e344770d4460363307..8b0550212537162ce259c901de532d81
              String suffix = (split.length > 1 ? split[1] : "").replace(org.purpurmc.purpur.PurpurConfig.afkTabListSuffix, "");
              if (afk) {
 diff --git a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
-index b457118a4015c631cd01ea338347d004fecc8c57..162aa207d7fb8a7fdfc365a955d79b7cb1666e0f 100644
+index c9598392b8806d2949f347e365f83aec12fd9941..fd81b8d4f5bb52ef7b9db7251c310a5bc70d849c 100644
 --- a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
 @@ -184,11 +184,20 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
@@ -83,10 +83,10 @@ index c531d9fcc720010986ce7e97d4d6bb4801040a1d..7bf0f4d7426b326e46c4bcb58968445c
          }
  
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index bee738f351b83ce561ab2623fa9bfdff1918e2e4..3ec993017d4f2e28c150cca24790023de3b332d6 100644
+index d85abdab9de3dc0327a11970aed95baac3723abb..77b4bcc59bb9ccaadbf264203b31f27b8cf9a1e9 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -137,6 +137,7 @@ public abstract class PlayerList {
+@@ -136,6 +136,7 @@ public abstract class PlayerList {
      private org.bukkit.craftbukkit.CraftServer cserver;
      private final Map<String,ServerPlayer> playersByName = new java.util.HashMap<>();
      public @Nullable String collideRuleTeamName; // Paper - Configurable player collision
@@ -94,7 +94,7 @@ index bee738f351b83ce561ab2623fa9bfdff1918e2e4..3ec993017d4f2e28c150cca24790023d
  
      public PlayerList(
          final MinecraftServer server,
-@@ -522,6 +523,7 @@ public abstract class PlayerList {
+@@ -521,6 +522,7 @@ public abstract class PlayerList {
          this.players.remove(player);
          this.playersByName.remove(player.getScoreboardName().toLowerCase(java.util.Locale.ROOT)); // Spigot
          this.server.invalidateConsoleCommandData(); // Paper - Console command view

@@ -21,10 +21,10 @@ index 8b0550212537162ce259c901de532d81c3668c8f..8e79fc02c1f9f5eefb79944c3672276b
      // Paper start - rewrite chunk system
      private ca.spottedleaf.moonrise.patches.chunk_system.player.RegionizedPlayerChunkLoader.PlayerChunkLoaderData chunkLoader;
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index 3ec993017d4f2e28c150cca24790023de3b332d6..b340927bfb8101b9e2b8dd0f5bbd91cac123e2cf 100644
+index 77b4bcc59bb9ccaadbf264203b31f27b8cf9a1e9..6577a3436e61e73f720ad22d2d16acae81402db7 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -668,8 +668,10 @@ public abstract class PlayerList {
+@@ -667,8 +667,10 @@ public abstract class PlayerList {
          byte dataToKeep = keepAllPlayerData ? ClientboundRespawnPacket.KEEP_ATTRIBUTE_MODIFIERS : 0;
          ServerLevel playerLevel = player.level();
          LevelData levelData = playerLevel.getLevelData();
@@ -35,7 +35,7 @@ index 3ec993017d4f2e28c150cca24790023de3b332d6..b340927bfb8101b9e2b8dd0f5bbd91ca
          player.connection.send(new ClientboundSetDefaultSpawnPositionPacket(level.getRespawnData()));
          player.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
          player.connection.send(new ClientboundSetExperiencePacket(player.experienceProgress, player.totalExperience, player.experienceLevel));
-@@ -740,6 +742,8 @@ public abstract class PlayerList {
+@@ -739,6 +741,8 @@ public abstract class PlayerList {
          return player;
      }
  

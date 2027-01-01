@@ -6,14 +6,14 @@ Subject: [PATCH] Fix MC-223153
 Related MC issue: https://bugs.mojang.com/browse/MC/issues/MC-223153
 
 diff --git a/net/minecraft/world/level/block/Blocks.java b/net/minecraft/world/level/block/Blocks.java
-index 21ae7b62ea1f9a0f71b614ccb8c2db949bae26f0..a407b87b6b72a67dc799015d8ea4c95f16bffdf9 100644
+index 21ae7b62ea1f9a0f71b614ccb8c2db949bae26f0..413f9f8922ec638c09e7060a6510904828642e34 100644
 --- a/net/minecraft/world/level/block/Blocks.java
 +++ b/net/minecraft/world/level/block/Blocks.java
 @@ -5575,6 +5575,7 @@ public class Blocks {
              .mapColor(MapColor.COLOR_ORANGE)
              .instrument(NoteBlockInstrument.BASEDRUM)
              .requiresCorrectToolForDrops()
-+            .sound(SoundType.COPPER) // Leaf - Fix MC-223153
++            .sound(BlockSoundSets.COPPER) // Leaf - Fix MC-223153
              .strength(5.0F, 6.0F)
      );
      public static final Block RAW_GOLD_BLOCK = register(

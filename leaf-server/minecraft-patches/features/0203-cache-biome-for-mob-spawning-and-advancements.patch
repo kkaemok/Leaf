@@ -42,10 +42,10 @@ index 41867cbb4449aaaeb99f6e1d3f1237cded6c4852..19daf560b63d15b86153e0903d056435
          int x0 = Mth.floor(box.minX);
          int x1 = Mth.floor(box.maxX);
 diff --git a/net/minecraft/world/level/NaturalSpawner.java b/net/minecraft/world/level/NaturalSpawner.java
-index baaac54d993e7a27bc01b121ed11be791935d4cc..55579e8f0608db4c0534ede27f4cbebc632563d0 100644
+index 9fecdf0d8bec80e0a8ba87db1d6174624aa2f336..f8b0469ac4c6099187f21694b28ba152684a8a34 100644
 --- a/net/minecraft/world/level/NaturalSpawner.java
 +++ b/net/minecraft/world/level/NaturalSpawner.java
-@@ -548,7 +548,7 @@ public final class NaturalSpawner {
+@@ -550,7 +550,7 @@ public final class NaturalSpawner {
          final RandomSource random,
          final BlockPos pos
      ) {

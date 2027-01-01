@@ -5,10 +5,10 @@ Subject: [PATCH] Reuse chunk data for per-player mob caps
 
 
 diff --git a/net/minecraft/world/level/NaturalSpawner.java b/net/minecraft/world/level/NaturalSpawner.java
-index 1875fdb146f85e23fe314fed5b307d0d987432c2..ab2a3895cf3034cb645e8196fd216d0b62fa9ada 100644
+index de156603a3eb4db4a7c58937706e56e914338c84..a3cff269d2139b99b178f971371d4efb6e82c5e0 100644
 --- a/net/minecraft/world/level/NaturalSpawner.java
 +++ b/net/minecraft/world/level/NaturalSpawner.java
-@@ -213,6 +213,12 @@ public final class NaturalSpawner {
+@@ -215,6 +215,12 @@ public final class NaturalSpawner {
          profiler.push("spawner");
  
          ChunkGenerator generator = level.getChunkSource().getGenerator(); // Leaf - optimize mob spawning
@@ -21,7 +21,7 @@ index 1875fdb146f85e23fe314fed5b307d0d987432c2..ab2a3895cf3034cb645e8196fd216d0b
          for (MobCategory mobCategory : spawningCategories) {
              // Paper start - Optional per player mob spawns
              final boolean canSpawn;
-@@ -254,7 +260,7 @@ public final class NaturalSpawner {
+@@ -256,7 +262,7 @@ public final class NaturalSpawner {
                  // Apply per-player limit
                  int minDiff = Integer.MAX_VALUE;
                  final ca.spottedleaf.moonrise.common.list.ReferenceList<net.minecraft.server.level.ServerPlayer> inRange =
@@ -30,7 +30,7 @@ index 1875fdb146f85e23fe314fed5b307d0d987432c2..ab2a3895cf3034cb645e8196fd216d0b
                  if (inRange != null) {
                      final net.minecraft.server.level.ServerPlayer[] backingSet = inRange.getRawDataUnchecked();
                      for (int k = 0, len = inRange.size(); k < len; k++) {
-@@ -284,6 +290,17 @@ public final class NaturalSpawner {
+@@ -286,6 +292,17 @@ public final class NaturalSpawner {
          profiler.pop();
      }
  

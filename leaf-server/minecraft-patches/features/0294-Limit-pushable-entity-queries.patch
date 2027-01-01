@@ -18,7 +18,7 @@ prominent legal notice accompanying the corresponding source:
 Original patch by HaHaWTH <102713261+HaHaWTH@users.noreply.github.com>
 
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
-index 1b9c58b61c91b648d3521d39f4f2fb883a964f9e..1fa0f42055f93049fb3411b960c3e85b4e18306a 100644
+index 1b9c58b61c91b648d3521d39f4f2fb883a964f9e..be61dadea7485da5fb13a88ae2b6b4d42d6c47c3 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 @@ -340,6 +340,12 @@ public final class ChunkEntitySlices {
@@ -48,8 +48,8 @@ index 1b9c58b61c91b648d3521d39f4f2fb883a964f9e..1fa0f42055f93049fb3411b960c3e85b
 +            final int minSection = this.slices.minSection;
 +            final int maxSection = this.slices.maxSection;
 +            // See EntitySectionStorage#forEachAccessibleNonEmptySection
-+            final int min = Mth.clamp(Mth.floor(box.minY - 4.0) >> 4, minSection, maxSection);
-+            final int max = Mth.clamp(Mth.floor(box.maxY + 0.0) >> 4, minSection, maxSection);
++            final int min = Math.clamp(Mth.floor(box.minY - 4.0) >> 4, minSection, maxSection);
++            final int max = Math.clamp(Mth.floor(box.maxY + 0.0) >> 4, minSection, maxSection);
 +
 +            final BasicEntityList<Entity>[] entitiesBySection = this.entitiesBySection;
 +            final double boxMinX = box.minX;

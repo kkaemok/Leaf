@@ -31,7 +31,7 @@ index 3872f3f077550db22d11bfd36b88bbdbd8f6d319..a613c208c69a6c631483914f894fba77
  
      public void setStartForStructure(final Structure structure, final StructureStart start, final StructureAccess chunk) {
 diff --git a/net/minecraft/world/level/chunk/ChunkGenerator.java b/net/minecraft/world/level/chunk/ChunkGenerator.java
-index 77a762c16b039d54bab8e59ceb50b7e123dc8573..8510844e51867aad996d40f0a0b886553a121192 100644
+index 77a762c16b039d54bab8e59ceb50b7e123dc8573..a9278e679f36a660058ae06134413c5689f0acbe 100644
 --- a/net/minecraft/world/level/chunk/ChunkGenerator.java
 +++ b/net/minecraft/world/level/chunk/ChunkGenerator.java
 @@ -637,22 +637,25 @@ public abstract class ChunkGenerator {
@@ -55,7 +55,7 @@ index 77a762c16b039d54bab8e59ceb50b7e123dc8573..8510844e51867aad996d40f0a0b88655
 +                    StructureStart start = structureManager.getStartForStructure(
 +                        structure, structureManager.level.getChunk(ChunkPos.getX(key), ChunkPos.getZ(key), ChunkStatus.STRUCTURE_STARTS)
 +                    );
-+                    if (start != null && start.isValid()) {
++                    if (start != null) {
 +                        if (override.boundingBox() == StructureSpawnOverride.BoundingBoxType.PIECE
 +                            ? structureManager.structureHasPieceAt(pos, start)
 +                            : start.getBoundingBox().isInside(pos)) {

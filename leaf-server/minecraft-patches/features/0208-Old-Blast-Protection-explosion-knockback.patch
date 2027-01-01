@@ -17,7 +17,7 @@ index dfa2fa4e4ca350d0da785629bf3ad9927a499e8c..9dd65e92847029464452355c18727ea2
      public static final StreamCodec<ByteBuf, EquipmentSlot> STREAM_CODEC = ByteBufCodecs.enumCodec(EquipmentSlot.class, s -> s.id);
      private final EquipmentSlot.Type type;
 diff --git a/net/minecraft/world/level/ServerExplosion.java b/net/minecraft/world/level/ServerExplosion.java
-index 77cc90ff16db42383bb65d40574ae8d285ff2964..a13160f2723e2e4378a9930329746bb42f5c8037 100644
+index 77cc90ff16db42383bb65d40574ae8d285ff2964..ce481cef8cfc133149964e5ec86bd862c8bbd0df 100644
 --- a/net/minecraft/world/level/ServerExplosion.java
 +++ b/net/minecraft/world/level/ServerExplosion.java
 @@ -523,7 +523,7 @@ public class ServerExplosion implements Explosion {
@@ -52,7 +52,7 @@ index 77cc90ff16db42383bb65d40574ae8d285ff2964..a13160f2723e2e4378a9930329746bb4
 +        // EnchantmentHelper#getEnchantmentLevel, Enchantment#getSlotItems,
 +        // EnchantmentHelper#getItemEnchantmentLevel, Enchantments#BLAST_PROTECTION,
 +        // these methods/fields for reference.
-+        Map<net.minecraft.world.entity.EquipmentSlot, ItemStack> map = com.google.common.collect.Maps.newEnumMap(net.minecraft.world.entity.EquipmentSlot.class);
++        java.util.Map<net.minecraft.world.entity.EquipmentSlot, ItemStack> map = com.google.common.collect.Maps.newEnumMap(net.minecraft.world.entity.EquipmentSlot.class);
 +
 +        for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.ARMOR_SLOTS) {
 +            ItemStack itemStack = livingEntity.getItemBySlot(slot);
@@ -72,7 +72,7 @@ index 77cc90ff16db42383bb65d40574ae8d285ff2964..a13160f2723e2e4378a9930329746bb4
 +        }
 +
 +        if (i > 0) {
-+            return velocity * Mth.clamp(1.0 - (double) i * 0.15, 0.0, 1.0);
++            return velocity * Math.clamp(1.0 - (double) i * 0.15, 0.0, 1.0);
 +        }
 +
 +        return velocity;

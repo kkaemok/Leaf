@@ -620,10 +620,10 @@ index 925c61246232b2f9bc71bf3240145069e699d33f..11d6baabf0ed07dfcb08f312d3f0676b
          // Paper end - Inventory close reason
          this.connection.send(new ClientboundContainerClosePacket(this.containerMenu.containerId));
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index 3244fd8930cf701bcefbb2b7c87c986cce55e9ef..29a46732dc1d55571080dcfd0cd00e32f3fb890a 100644
+index 700cda6bfab62a3f415d621575567a3e058eeaef..9fe0e891e05ed8d223ad666c455328543436c950 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -160,6 +160,7 @@ public abstract class PlayerList {
+@@ -159,6 +159,7 @@ public abstract class PlayerList {
      abstract public void loadAndSaveFiles(); // Paper - fix converting txt to json file; moved from DedicatedPlayerList constructor
  
      public void placeNewPlayer(final Connection connection, final ServerPlayer player, final CommonListenerCookie cookie) {
@@ -631,7 +631,7 @@ index 3244fd8930cf701bcefbb2b7c87c986cce55e9ef..29a46732dc1d55571080dcfd0cd00e32
          player.isRealPlayer = true; // Paper
          player.loginTime = System.currentTimeMillis(); // Paper - Replace OfflinePlayer#getLastPlayed
          NameAndId gameProfile = player.nameAndId();
-@@ -621,6 +622,14 @@ public abstract class PlayerList {
+@@ -620,6 +621,14 @@ public abstract class PlayerList {
  
      // Paper start - respawn event
      public ServerPlayer respawn(final ServerPlayer serverPlayer, final boolean keepAllPlayerData, final Entity.RemovalReason removalReason, final org.bukkit.event.player.PlayerRespawnEvent.RespawnReason respawnReason) {
@@ -646,7 +646,7 @@ index 3244fd8930cf701bcefbb2b7c87c986cce55e9ef..29a46732dc1d55571080dcfd0cd00e32
          ServerPlayer.RespawnResult result = serverPlayer.findRespawnPositionAndUseSpawnBlock0(!keepAllPlayerData, TeleportTransition.DO_NOTHING, respawnReason);
          if (result == null) { // disconnected player during the respawn event
              return serverPlayer;
-@@ -634,6 +643,7 @@ public abstract class PlayerList {
+@@ -633,6 +642,7 @@ public abstract class PlayerList {
          serverPlayer.level().removePlayerImmediately(serverPlayer, removalReason);
          ServerLevel level = respawnInfo.newLevel();
          ServerPlayer player = serverPlayer; // Paper - TODO - recreate instance

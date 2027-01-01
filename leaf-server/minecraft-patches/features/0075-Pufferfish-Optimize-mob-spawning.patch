@@ -224,7 +224,7 @@ index 9f4e3776c0327c06eae15555a0d40bf55d0a545c..d476f05fd0adb82ae94bbd63bd78a522
              if (this.level.getWorldBorder().isWithinBounds(chunkPos)) { // Paper - rewrite chunk system
                  NaturalSpawner.spawnForChunk(this.level, chunk, spawnCookie, spawningCategories);
 diff --git a/net/minecraft/world/attribute/EnvironmentAttributeSystem.java b/net/minecraft/world/attribute/EnvironmentAttributeSystem.java
-index de58110d3df3c40be44fdae31989deaa0b7d75db..bfa0afaeed038e7440a56d0ba570f26e236ae4d9 100644
+index de58110d3df3c40be44fdae31989deaa0b7d75db..e2c25c3e0d337aad328235e507ee4aaf3cbe5416 100644
 --- a/net/minecraft/world/attribute/EnvironmentAttributeSystem.java
 +++ b/net/minecraft/world/attribute/EnvironmentAttributeSystem.java
 @@ -96,6 +96,30 @@ public class EnvironmentAttributeSystem implements EnvironmentAttributeReader {
@@ -232,7 +232,7 @@ index de58110d3df3c40be44fdae31989deaa0b7d75db..bfa0afaeed038e7440a56d0ba570f26e
      }
  
 +    // Leaf start - Pufferfish - async mob spawning
-+    public EnvironmentAttributeReader captureMobSpawnSettings(final BiomeManager biomeManager) {
++    public EnvironmentAttributeReader captureMobSpawnSettings(final BiomeResolver biomeManager) {
 +        ValueSampler<net.minecraft.world.level.biome.MobSpawnSettings> sampler = this.getValueSampler(EnvironmentAttributes.NATURAL_MOB_SPAWNS);
 +        if (sampler == null) {
 +            return EnvironmentAttributeReader.EMPTY;
@@ -259,10 +259,10 @@ index de58110d3df3c40be44fdae31989deaa0b7d75db..bfa0afaeed038e7440a56d0ba570f26e
          this.attributeSamplers.values().forEach(EnvironmentAttributeSystem.ValueSampler::invalidateTickCache);
      }
 diff --git a/net/minecraft/world/level/NaturalSpawner.java b/net/minecraft/world/level/NaturalSpawner.java
-index fc1bb4fa34de3d58f4a400d936a1c00be7fbde40..31e2ceeff50aa6bc2ae80d4a5ecd5e5a98a0b085 100644
+index fc1bb4fa34de3d58f4a400d936a1c00be7fbde40..ee49c0b90b6e66279ebba9fe5af59636eceec456 100644
 --- a/net/minecraft/world/level/NaturalSpawner.java
 +++ b/net/minecraft/world/level/NaturalSpawner.java
-@@ -121,6 +121,61 @@ public final class NaturalSpawner {
+@@ -121,6 +121,63 @@ public final class NaturalSpawner {
          return new NaturalSpawner.SpawnState(spawnableChunkCount, mobCounts, spawnPotential, localMobCapCalculator);
      }
  
@@ -304,15 +304,17 @@ index fc1bb4fa34de3d58f4a400d936a1c00be7fbde40..31e2ceeff50aa6bc2ae80d4a5ecd5e5a
 +
 +    public static final class AsyncSpawnCostSampler {
 +        private final ServerLevel level;
-+        private final net.minecraft.world.level.biome.BiomeManager biomeManager;
++        private final net.minecraft.world.level.biome.BiomeResolver biomeManager;
 +
 +        public AsyncSpawnCostSampler(final ServerLevel level) {
 +            this.level = level;
-+            net.minecraft.world.level.biome.BiomeResolver fallback = level.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(level.getChunkSource().randomState());
-+            this.biomeManager = level.getBiomeManager().withDifferentSource((quartX, quartY, quartZ) -> {
-+                ChunkAccess chunk = level.getChunk(quartX >> 2, quartZ >> 2, net.minecraft.world.level.chunk.status.ChunkStatus.BIOMES, false);
-+                return chunk != null ? chunk.getNoiseBiome(quartX, quartY, quartZ) : fallback.getNoiseBiome(quartX, quartY, quartZ);
-+            });
++            final var fallback = new net.minecraft.world.level.biome.BiomeManager(
++                level.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(level.getChunkSource().randomState()),
++                net.minecraft.world.level.biome.BiomeManager.obfuscateSeed(level.getSeed()));
++            this.biomeManager = (x, y, z) -> {
++                ChunkAccess chunk = level.getChunk(x >> 4, z >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.BIOMES, false);
++                return chunk != null ? chunk.getBiome(x, y, z) : fallback.getBiome(x, y, z);
++            };
 +        }
 +
 +        public EnvironmentAttributeReader capture() {
@@ -324,7 +326,7 @@ index fc1bb4fa34de3d58f4a400d936a1c00be7fbde40..31e2ceeff50aa6bc2ae80d4a5ecd5e5a
      public static List<MobCategory> getFilteredSpawningCategories(
          final NaturalSpawner.SpawnState state, final boolean spawnFriendlies, final boolean spawnEnemies, final boolean spawnPersistent, final ServerLevel level // CraftBukkit - add level/spawnFriendlies
      ) {
-@@ -617,6 +672,7 @@ public final class NaturalSpawner {
+@@ -617,6 +674,7 @@ public final class NaturalSpawner {
          private @Nullable BlockPos lastCheckedPos;
          private @Nullable EntityType<?> lastCheckedType;
          private double lastCharge;
@@ -332,7 +334,7 @@ index fc1bb4fa34de3d58f4a400d936a1c00be7fbde40..31e2ceeff50aa6bc2ae80d4a5ecd5e5a
  
          private SpawnState(
              final int spawnableChunkCount,
-@@ -624,6 +680,17 @@ public final class NaturalSpawner {
+@@ -624,6 +682,17 @@ public final class NaturalSpawner {
              final PotentialCalculator spawnPotential,
              final LocalMobCapCalculator localMobCapCalculator
          ) {
@@ -350,7 +352,7 @@ index fc1bb4fa34de3d58f4a400d936a1c00be7fbde40..31e2ceeff50aa6bc2ae80d4a5ecd5e5a
              this.spawnableChunkCount = spawnableChunkCount;
              this.mobCategoryCounts = mobCategoryCounts;
              this.spawnPotential = spawnPotential;
-@@ -677,6 +744,31 @@ public final class NaturalSpawner {
+@@ -677,6 +746,31 @@ public final class NaturalSpawner {
              return this.unmodifiableMobCategoryCounts;
          }
  

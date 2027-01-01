@@ -400,7 +400,7 @@ index b40da004b5281a041ee896ae176bfb9c4660f353..50a79bb2f168d55b8d2a7f02f71b43d9
      private boolean tryComputePath(final Mob body, final WalkTarget walkTarget, final long timestamp) {
          BlockPos targetPos = walkTarget.getTarget().currentBlockPosition();
 diff --git a/net/minecraft/world/entity/ai/behavior/SetClosestHomeAsWalkTarget.java b/net/minecraft/world/entity/ai/behavior/SetClosestHomeAsWalkTarget.java
-index 99af6150bdf7361090b815088e07c66e2722cb66..7a1fc52fed3da025935dbb159ee08289de80a3b7 100644
+index 99af6150bdf7361090b815088e07c66e2722cb66..59fdfbfa0a53b1dac8a74b9d6e2aa22534eb55a0 100644
 --- a/net/minecraft/world/entity/ai/behavior/SetClosestHomeAsWalkTarget.java
 +++ b/net/minecraft/world/entity/ai/behavior/SetClosestHomeAsWalkTarget.java
 @@ -27,24 +27,54 @@ public class SetClosestHomeAsWalkTarget {
@@ -521,7 +521,7 @@ index 99af6150bdf7361090b815088e07c66e2722cb66..7a1fc52fed3da025935dbb159ee08289
 +        if (path != null && path.canReach()) {
 +            BlockPos targetPos = path.getTarget();
 +            Optional<Holder<PoiType>> type = poiManager.getType(targetPos);
-+            if (type.isPresent() && type.get().is(PoiTypes.HOME)) { // Revalidate after asynchronous processing
++            if (type.isPresent() && type.get().is(PoiTypeIds.HOME)) { // Revalidate after asynchronous processing
 +                walkTarget.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(targetPos, speedModifier, 1));
 +                level.debugSynchronizers().updatePoi(targetPos);
 +            }
@@ -854,7 +854,7 @@ index 87ccac321c3a087158602d87e4d05b3273545cf1..1b0a45bda5a59c291f93fa663a419029
      }
  
 diff --git a/net/minecraft/world/entity/ai/sensing/NearestBedSensor.java b/net/minecraft/world/entity/ai/sensing/NearestBedSensor.java
-index 48e431671d5cac132b111e0085ee94224f7dd7bd..a67061d8a7ca85c2bf629b555855e4d9e3b641a0 100644
+index 48e431671d5cac132b111e0085ee94224f7dd7bd..a2a9ec5aad1606b8b72d743b4a5fc303727395a3 100644
 --- a/net/minecraft/world/entity/ai/sensing/NearestBedSensor.java
 +++ b/net/minecraft/world/entity/ai/sensing/NearestBedSensor.java
 @@ -26,9 +26,13 @@ public class NearestBedSensor extends Sensor<Mob> {
@@ -929,7 +929,7 @@ index 48e431671d5cac132b111e0085ee94224f7dd7bd..a67061d8a7ca85c2bf629b555855e4d9
 +        if (path != null && path.canReach()) {
 +            BlockPos targetPos = path.getTarget();
 +            Optional<Holder<PoiType>> type = poiManager.getType(targetPos);
-+            if (type.isPresent() && type.get().is(PoiTypes.HOME)) { // Revalidate after async processing
++            if (type.isPresent() && type.get().is(PoiTypeIds.HOME)) { // Revalidate after async processing
 +                body.getBrain().setMemory(MemoryModuleType.NEAREST_BED, targetPos);
              }
 +        } else if (this.triedCount < 5) {
@@ -1339,7 +1339,7 @@ index 551bb7fac42ccd9ccd6ea4a5abc766e970180a77..80b5aa7867fbe7eac6ced5a5c23aca8b
      }
  
 diff --git a/net/minecraft/world/level/pathfinder/PathFinder.java b/net/minecraft/world/level/pathfinder/PathFinder.java
-index 1239e056e81c4ca9b07158a1482e4bc8ba832352..f3b1a0384b1e8b54021ac67e4b2e7113da9adc42 100644
+index 1239e056e81c4ca9b07158a1482e4bc8ba832352..d9230063c9a8b979160969f592743d5083dd5932 100644
 --- a/net/minecraft/world/level/pathfinder/PathFinder.java
 +++ b/net/minecraft/world/level/pathfinder/PathFinder.java
 @@ -25,8 +25,15 @@ public class PathFinder {
@@ -1399,7 +1399,7 @@ index 1239e056e81c4ca9b07158a1482e4bc8ba832352..f3b1a0384b1e8b54021ac67e4b2e7113
 +
 +        final int maxVisitedNodes = this.maxVisitedNodes;
 +        final BooleanSupplier captureDebug = this.captureDebug;
-+        return new org.dreeam.leaf.async.path.AsyncPath(this, Lists.newArrayList(), targets, finder -> {
++        return new org.dreeam.leaf.async.path.AsyncPath(this, new java.util.ArrayList<>(), targets, finder -> {
 +            try {
 +                nodeEvaluator.invalidateCache();
 +                return finder.findPath(nodeEvaluator,

@@ -5,10 +5,10 @@ Subject: [PATCH] throttle mob spawning
 
 
 diff --git a/net/minecraft/world/level/NaturalSpawner.java b/net/minecraft/world/level/NaturalSpawner.java
-index 1c85fa02cfa6bca2d60508b0819a9b97a26f4eed..1291fa32b3779f1761f15b8d6cceaca215fde4b7 100644
+index 813148070ef07c5886a3c536713f5cc944681bd8..8da989034a50dd4da05c7d62c8f0b2f939c6c493 100644
 --- a/net/minecraft/world/level/NaturalSpawner.java
 +++ b/net/minecraft/world/level/NaturalSpawner.java
-@@ -217,6 +217,17 @@ public final class NaturalSpawner {
+@@ -219,6 +219,17 @@ public final class NaturalSpawner {
              // Paper start - Optional per player mob spawns
              final boolean canSpawn;
              int maxSpawns = Integer.MAX_VALUE;

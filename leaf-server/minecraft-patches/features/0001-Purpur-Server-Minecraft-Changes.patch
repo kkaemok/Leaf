@@ -47,6 +47,19 @@ index b06a03d8bc7f9abf536592eadc34cb59b327951e..699783e23a2cb71dcf4dab517556aa86
          // Never safe to skip fireworks or item gravity
          if (entity instanceof FireworkRocketEntity || (entity instanceof ItemEntity && (entity.tickCount + entity.getId()) % 4 == 0)) { // Needed for item gravity, see ItemEntity tick
              return true;
+diff --git a/net/minecraft/SharedConstants.java b/net/minecraft/SharedConstants.java
+index 299663ec78ea3d90e362aab5541a25a38f42d725..15368adbddb094854aa420a8d2f741a6d8b948b7 100644
+--- a/net/minecraft/SharedConstants.java
++++ b/net/minecraft/SharedConstants.java
+@@ -146,7 +146,7 @@ public class SharedConstants {
+         return "MC_DEBUG_" + name;
+     }
+ 
+-    private static boolean booleanProperty(final String name) {
++    public static boolean booleanProperty(final String name) { // Leaf - Purpur IDE flag
+         String value = System.getProperty(name);
+         return value != null && (value.isEmpty() || Boolean.parseBoolean(value));
+     }
 diff --git a/net/minecraft/commands/CommandSourceStack.java b/net/minecraft/commands/CommandSourceStack.java
 index ad0073098d0a5923989228fd092b9e5c82d43a3a..a83ecbfc1b1550ab952dfe2fa6ea738030f5cb64 100644
 --- a/net/minecraft/commands/CommandSourceStack.java

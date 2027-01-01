@@ -26,7 +26,7 @@ index 3e10155a75838b0d0bf2d2fb4557bcb56a6ba270..7c007f52cdad95a474bca64f51ee625d
                          return false;
                      }
 diff --git a/net/minecraft/world/level/BlockGetter.java b/net/minecraft/world/level/BlockGetter.java
-index 1a6b7566b74f94ae08eb79ddd85316c35554d07f..782bc6f62d8f1179865ecba0b5bdc16a73b369a0 100644
+index 1a6b7566b74f94ae08eb79ddd85316c35554d07f..c150b9b457ea335d7f62a4f1a7f3ff5305cf9f41 100644
 --- a/net/minecraft/world/level/BlockGetter.java
 +++ b/net/minecraft/world/level/BlockGetter.java
 @@ -209,7 +209,7 @@ public interface BlockGetter extends LevelHeightAccessor {
@@ -153,9 +153,9 @@ index 1a6b7566b74f94ae08eb79ddd85316c35554d07f..782bc6f62d8f1179865ecba0b5bdc16a
 +            if (!hitPointOpt.isEmpty()) {
 +                iterations++;
 +                Vec3 hitPoint = hitPointOpt.get();
-+                double cornerHitX = Mth.clamp(hitPoint.x, cornerVisitedBlockX + 1.0E-5F, cornerVisitedBlockX + 1.0 - 1.0E-5F);
-+                double cornerHitY = Mth.clamp(hitPoint.y, cornerVisitedBlockY + 1.0E-5F, cornerVisitedBlockY + 1.0 - 1.0E-5F);
-+                double cornerHitZ = Mth.clamp(hitPoint.z, cornerVisitedBlockZ + 1.0E-5F, cornerVisitedBlockZ + 1.0 - 1.0E-5F);
++                double cornerHitX = Math.clamp(hitPoint.x, cornerVisitedBlockX + 1.0E-5F, cornerVisitedBlockX + 1.0 - 1.0E-5F);
++                double cornerHitY = Math.clamp(hitPoint.y, cornerVisitedBlockY + 1.0E-5F, cornerVisitedBlockY + 1.0 - 1.0E-5F);
++                double cornerHitZ = Math.clamp(hitPoint.z, cornerVisitedBlockZ + 1.0E-5F, cornerVisitedBlockZ + 1.0 - 1.0E-5F);
 +                int oppositeCornerX = Mth.floor(cornerHitX - boxSizeX * cornerDir.getX());
 +                int oppositeCornerY = Mth.floor(cornerHitY - boxSizeY * cornerDir.getY());
 +                int oppositeCornerZ = Mth.floor(cornerHitZ - boxSizeZ * cornerDir.getZ());

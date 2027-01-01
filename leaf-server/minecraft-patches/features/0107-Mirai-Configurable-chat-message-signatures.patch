@@ -132,10 +132,10 @@ index 73502de1f67572131060a74e3979df0e65d3cf72..9d6ddda1088d4b04c51fbd883efe2c8f
          // Paper start - Ensure that client receives chat packets in the same order that we add into the message signature cache
          synchronized (this.messageSignatureCache) {
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index b10ba029a3e98b53f7389dbdef7c610579751d15..fa39558f3a7c25e63a6b0e55c83c69557cc672a5 100644
+index 8f0ba97947c18e4f944dadba7877aa32418a1eda..a8806f2eb33c095f52b2cc9bb50f9304d18649da 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -1253,7 +1253,7 @@ public abstract class PlayerList {
+@@ -1252,7 +1252,7 @@ public abstract class PlayerList {
      public void broadcastChatMessage(final PlayerChatMessage message, final Predicate<ServerPlayer> isFiltered, final @Nullable ServerPlayer senderPlayer, final ChatType.Bound chatType, final @Nullable Function<net.kyori.adventure.audience.Audience, Component> unsignedFunction) {
          // Paper end
          boolean trusted = this.verifyChatTrusted(message);
@@ -144,7 +144,7 @@ index b10ba029a3e98b53f7389dbdef7c610579751d15..fa39558f3a7c25e63a6b0e55c83c6955
          OutgoingChatMessage tracked = OutgoingChatMessage.create(message);
          boolean wasFullyFiltered = false;
  
-@@ -1278,6 +1278,7 @@ public abstract class PlayerList {
+@@ -1277,6 +1277,7 @@ public abstract class PlayerList {
      }
  
      public boolean verifyChatTrusted(final PlayerChatMessage message) {

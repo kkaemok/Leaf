@@ -87,7 +87,7 @@ index ddea08fe594e589fc51cd033fbf7a6d64af783f4..2b002081d223eadbafdc4008ed412819
          final net.minecraft.world.level.levelgen.BitRandomSource simpleRandom = this.simpleRandom; // Paper - optimise random ticking // Leaf - Faster random generator - upcasting
          ChunkPos chunkPos = chunk.getPos();
 diff --git a/net/minecraft/world/level/NaturalSpawner.java b/net/minecraft/world/level/NaturalSpawner.java
-index 55579e8f0608db4c0534ede27f4cbebc632563d0..1c85fa02cfa6bca2d60508b0819a9b97a26f4eed 100644
+index f8b0469ac4c6099187f21694b28ba152684a8a34..813148070ef07c5886a3c536713f5cc944681bd8 100644
 --- a/net/minecraft/world/level/NaturalSpawner.java
 +++ b/net/minecraft/world/level/NaturalSpawner.java
 @@ -72,6 +72,7 @@ public final class NaturalSpawner {
@@ -98,7 +98,7 @@ index 55579e8f0608db4c0534ede27f4cbebc632563d0..1c85fa02cfa6bca2d60508b0819a9b97
      public static NaturalSpawner.SpawnState createState(
          final int spawnableChunkCount,
          final ServerLevel level,
-@@ -211,6 +212,7 @@ public final class NaturalSpawner {
+@@ -213,6 +214,7 @@ public final class NaturalSpawner {
          ProfilerFiller profiler = Profiler.get();
          profiler.push("spawner");
  
@@ -106,7 +106,7 @@ index 55579e8f0608db4c0534ede27f4cbebc632563d0..1c85fa02cfa6bca2d60508b0819a9b97
          for (MobCategory mobCategory : spawningCategories) {
              // Paper start - Optional per player mob spawns
              final boolean canSpawn;
-@@ -257,7 +259,7 @@ public final class NaturalSpawner {
+@@ -259,7 +261,7 @@ public final class NaturalSpawner {
              if (canSpawn) {
                  // Paper PR start - throttle failed spawn attempts
                  int spawnCount = spawnCategoryForChunk(mobCategory, level, chunk, state::canSpawn, state::afterSpawn,
@@ -115,7 +115,7 @@ index 55579e8f0608db4c0534ede27f4cbebc632563d0..1c85fa02cfa6bca2d60508b0819a9b97
                  if (spawnCount == 0) {
                      chunk.failedSpawnAttempts[mobCategory.ordinal()]++;
                  } else {
-@@ -301,7 +303,7 @@ public final class NaturalSpawner {
+@@ -303,7 +305,7 @@ public final class NaturalSpawner {
          final Consumer<Entity> trackEntity
      ) {
          // Paper PR start - throttle failed spawn attempts
@@ -124,7 +124,7 @@ index 55579e8f0608db4c0534ede27f4cbebc632563d0..1c85fa02cfa6bca2d60508b0819a9b97
      }
      public static int spawnCategoryForChunk(
          final MobCategory mobCategory,
-@@ -311,13 +313,13 @@ public final class NaturalSpawner {
+@@ -313,13 +315,13 @@ public final class NaturalSpawner {
          final NaturalSpawner.AfterSpawnCallback spawnCallback,
          final int maxSpawns,
          final Consumer<Entity> trackEntity,
@@ -140,7 +140,7 @@ index 55579e8f0608db4c0534ede27f4cbebc632563d0..1c85fa02cfa6bca2d60508b0819a9b97
          }
  
          return 0; // Paper PR - throttle failed spawn attempts
-@@ -350,7 +352,7 @@ public final class NaturalSpawner {
+@@ -352,7 +354,7 @@ public final class NaturalSpawner {
          final @Nullable Consumer<Entity> trackEntity
          // Paper PR start - throttle failed spawn attempts
      ) {
@@ -149,7 +149,7 @@ index 55579e8f0608db4c0534ede27f4cbebc632563d0..1c85fa02cfa6bca2d60508b0819a9b97
      }
      public static int spawnCategoryForPosition(
          final MobCategory mobCategory,
-@@ -361,41 +363,78 @@ public final class NaturalSpawner {
+@@ -363,41 +365,78 @@ public final class NaturalSpawner {
          final NaturalSpawner.AfterSpawnCallback spawnCallback,
          final int maxSpawns,
          final @Nullable Consumer<Entity> trackEntity,
@@ -244,7 +244,7 @@ index 55579e8f0608db4c0534ede27f4cbebc632563d0..1c85fa02cfa6bca2d60508b0819a9b97
                                  );
                                  if (nextSpawnData.isEmpty()) {
                                      break;
-@@ -406,7 +445,7 @@ public final class NaturalSpawner {
+@@ -408,7 +447,7 @@ public final class NaturalSpawner {
                              }
  
                              // Paper start - PreCreatureSpawnEvent
@@ -253,7 +253,7 @@ index 55579e8f0608db4c0534ede27f4cbebc632563d0..1c85fa02cfa6bca2d60508b0819a9b97
                              // Paper start - per player mob count backoff
                              if (doSpawning == PreSpawnStatus.ABORT || doSpawning == PreSpawnStatus.CANCELLED) {
                                  level.getChunkSource().chunkMap.updateFailurePlayerMobTypeMap(pos.getX() >> 4, pos.getZ() >> 4, mobCategory);
-@@ -585,11 +624,14 @@ public final class NaturalSpawner {
+@@ -587,11 +626,14 @@ public final class NaturalSpawner {
      }
  
      private static BlockPos getRandomPosWithin(final Level level, final LevelChunk chunk) {
@@ -271,7 +271,7 @@ index 55579e8f0608db4c0534ede27f4cbebc632563d0..1c85fa02cfa6bca2d60508b0819a9b97
          return new BlockPos(x, y, z);
      }
  
-@@ -718,6 +760,95 @@ public final class NaturalSpawner {
+@@ -720,6 +762,95 @@ public final class NaturalSpawner {
          boolean test(final EntityType<?> type, final ServerLevel level, final BlockPos blockPos, final ChunkAccess levelChunk);
      }
  
@@ -357,7 +357,7 @@ index 55579e8f0608db4c0534ede27f4cbebc632563d0..1c85fa02cfa6bca2d60508b0819a9b97
 +            BlockState blockState = chunk.coordinateKey == ChunkPos.pack(pos) ? chunk.getBlockStateFinal(pos.getX(), pos.getY() - 1, pos.getZ()) : level.getBlockState(pos.below());
 +            if (!blockState.is(Blocks.NETHER_BRICKS)) return false;
 +            Structure fortress = structureManager.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(BuiltinStructures.FORTRESS);
-+            return fortress != null && structureManager.getStructureAt(pos, fortress).isValid();
++            return fortress != null && structureManager.getStructureAt(pos, fortress) != null;
 +        } else {
 +            return false;
 +        }
@@ -367,7 +367,7 @@ index 55579e8f0608db4c0534ede27f4cbebc632563d0..1c85fa02cfa6bca2d60508b0819a9b97
      public static class SpawnState {
          private final int spawnableChunkCount;
          private final Object2IntOpenHashMap<MobCategory> mobCategoryCounts;
-@@ -834,5 +965,6 @@ public final class NaturalSpawner {
+@@ -836,5 +967,6 @@ public final class NaturalSpawner {
          private boolean canSpawnForCategoryLocal(final MobCategory mobCategory, final ChunkPos chunkPos) {
              return this.localMobCapCalculator.canSpawn(mobCategory, chunkPos) || SharedConstants.DEBUG_IGNORE_LOCAL_MOB_CAP;
          }
@@ -405,7 +405,7 @@ index 7d690ae094eae467b8380328aa48ba7c6e64fa57..9ded98eaf694a952752dcb63988d44ac
      }
  
 diff --git a/net/minecraft/world/level/chunk/ChunkGenerator.java b/net/minecraft/world/level/chunk/ChunkGenerator.java
-index 8510844e51867aad996d40f0a0b886553a121192..1a69ebf1c466cfd17e88eebc3f142d9d48db63b8 100644
+index a9278e679f36a660058ae06134413c5689f0acbe..6c864f986803d5deb83fea43528a46ea0a4e664f 100644
 --- a/net/minecraft/world/level/chunk/ChunkGenerator.java
 +++ b/net/minecraft/world/level/chunk/ChunkGenerator.java
 @@ -662,6 +662,39 @@ public abstract class ChunkGenerator {

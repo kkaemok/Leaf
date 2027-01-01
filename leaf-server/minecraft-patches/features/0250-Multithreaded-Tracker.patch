@@ -1165,7 +1165,7 @@ index 7d6c90ff251cf195e9661c1898166b0f344b623f..65fdc917e89bfb8389685ca395365edc
              );
          this.goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
 diff --git a/net/minecraft/world/entity/vehicle/minecart/NewMinecartBehavior.java b/net/minecraft/world/entity/vehicle/minecart/NewMinecartBehavior.java
-index 0f37510ea567777fa2708e75f61134e98b3176da..69ed17969822ca1104f32b9af1a7ce4afb5909ab 100644
+index 0f37510ea567777fa2708e75f61134e98b3176da..9f30d2661c497cc32732334e483c66f5aec01b20 100644
 --- a/net/minecraft/world/entity/vehicle/minecart/NewMinecartBehavior.java
 +++ b/net/minecraft/world/entity/vehicle/minecart/NewMinecartBehavior.java
 @@ -34,13 +34,20 @@ public class NewMinecartBehavior extends MinecartBehavior {
@@ -1173,9 +1173,8 @@ index 0f37510ea567777fa2708e75f61134e98b3176da..69ed17969822ca1104f32b9af1a7ce4a
      private float cachedPartialTick;
      private int lerpDelay = 0;
 -    public final List<NewMinecartBehavior.MinecartStep> lerpSteps = new ArrayList<>();
--    public final List<NewMinecartBehavior.MinecartStep> currentLerpSteps = new ArrayList<>();
 +    public final List<NewMinecartBehavior.MinecartStep> lerpSteps; // Leaf - Multithreaded tracker
-+    public final List<NewMinecartBehavior.MinecartStep> currentLerpSteps = new LinkedList<>();
+     public final List<NewMinecartBehavior.MinecartStep> currentLerpSteps = new ArrayList<>();
      public double currentLerpStepsTotalWeight = 0.0;
      public NewMinecartBehavior.MinecartStep oldLerp = NewMinecartBehavior.MinecartStep.ZERO;
  
@@ -1185,7 +1184,7 @@ index 0f37510ea567777fa2708e75f61134e98b3176da..69ed17969822ca1104f32b9af1a7ce4a
 +        if (org.dreeam.leaf.config.modules.async.MultithreadedTracker.enabled) {
 +            lerpSteps = it.unimi.dsi.fastutil.objects.ObjectLists.synchronize(new it.unimi.dsi.fastutil.objects.ObjectArrayList<>());
 +        } else {
-+            lerpSteps = new LinkedList<>();
++            lerpSteps = new ArrayList<>();
 +        }
 +        // Leaf end - Multithreaded tracker
      }

@@ -153,10 +153,10 @@ index 711a69c2b2245765114a45c445f1d7d8017abdd4..73502de1f67572131060a74e3979df0e
          synchronized (this.lastSeenMessages) {
              Optional var10000;
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index 47b297046fb84017c5882594605fd3ca4cc36806..b10ba029a3e98b53f7389dbdef7c610579751d15 100644
+index da6544cbf53f6ac5f569d6cbd97691fbbc408d4b..8f0ba97947c18e4f944dadba7877aa32418a1eda 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -456,6 +456,7 @@ public abstract class PlayerList {
+@@ -455,6 +455,7 @@ public abstract class PlayerList {
      public net.kyori.adventure.text.@Nullable Component remove(final ServerPlayer player, final net.kyori.adventure.text.@Nullable Component leaveMessage) {
          // Paper end - Fix kick event leave message not being sent
          org.purpurmc.purpur.task.BossBarTask.removeFromAll(player.getBukkitEntity()); // Purpur - Implement TPSBar

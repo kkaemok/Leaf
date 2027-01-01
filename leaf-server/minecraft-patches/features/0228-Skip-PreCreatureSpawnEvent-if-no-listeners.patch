@@ -5,10 +5,10 @@ Subject: [PATCH] Skip PreCreatureSpawnEvent if no listeners
 
 
 diff --git a/net/minecraft/world/level/NaturalSpawner.java b/net/minecraft/world/level/NaturalSpawner.java
-index 1291fa32b3779f1761f15b8d6cceaca215fde4b7..1875fdb146f85e23fe314fed5b307d0d987432c2 100644
+index 8da989034a50dd4da05c7d62c8f0b2f939c6c493..de156603a3eb4db4a7c58937706e56e914338c84 100644
 --- a/net/minecraft/world/level/NaturalSpawner.java
 +++ b/net/minecraft/world/level/NaturalSpawner.java
-@@ -545,6 +545,8 @@ public final class NaturalSpawner {
+@@ -547,6 +547,8 @@ public final class NaturalSpawner {
      ) {
          // Paper start - PreCreatureSpawnEvent
          EntityType<?> type = currentSpawnData.type();
@@ -17,7 +17,7 @@ index 1291fa32b3779f1761f15b8d6cceaca215fde4b7..1875fdb146f85e23fe314fed5b307d0d
          com.destroystokyo.paper.event.entity.PreCreatureSpawnEvent event = new com.destroystokyo.paper.event.entity.PreCreatureSpawnEvent(
                  org.bukkit.craftbukkit.util.CraftLocation.toBukkit(pos, level),
                  org.bukkit.craftbukkit.entity.CraftEntityType.minecraftToBukkit(type), org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.NATURAL
-@@ -555,6 +557,8 @@ public final class NaturalSpawner {
+@@ -557,6 +559,8 @@ public final class NaturalSpawner {
              }
              return PreSpawnStatus.CANCELLED;
          }
@@ -26,7 +26,7 @@ index 1291fa32b3779f1761f15b8d6cceaca215fde4b7..1875fdb146f85e23fe314fed5b307d0d
          final boolean success = type.getCategory() != MobCategory.MISC
          // Paper end - PreCreatureSpawnEvent
              && (type.canSpawnFarFromPlayer() || !(nearestPlayerDistanceSqr > type.getCategory().getDespawnDistance() * type.getCategory().getDespawnDistance()))
-@@ -787,7 +791,9 @@ public final class NaturalSpawner {
+@@ -789,7 +793,9 @@ public final class NaturalSpawner {
      ) {
          // Paper start - PreCreatureSpawnEvent
          EntityType<?> type = currentSpawnData.type();
@@ -36,7 +36,7 @@ index 1291fa32b3779f1761f15b8d6cceaca215fde4b7..1875fdb146f85e23fe314fed5b307d0d
          com.destroystokyo.paper.event.entity.PreCreatureSpawnEvent event = new com.destroystokyo.paper.event.entity.PreCreatureSpawnEvent(
              org.bukkit.craftbukkit.util.CraftLocation.toBukkit(pos, level),
              org.bukkit.craftbukkit.entity.CraftEntityType.minecraftToBukkit(type), org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.NATURAL
-@@ -798,6 +804,8 @@ public final class NaturalSpawner {
+@@ -800,6 +806,8 @@ public final class NaturalSpawner {
              }
              return PreSpawnStatus.CANCELLED;
          }

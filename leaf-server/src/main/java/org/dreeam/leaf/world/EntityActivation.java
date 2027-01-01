@@ -27,18 +27,19 @@ public final class EntityActivation {
     private final KDTree3D kdTree3 = new KDTree3D();
 
     public void activateEntities(ServerLevel world) {
-        final int miscActivationRange = world.spigotConfig.miscActivationRange;
-        final int raiderActivationRange = world.spigotConfig.raiderActivationRange;
-        final int animalActivationRange = world.spigotConfig.animalActivationRange;
-        final int monsterActivationRange = world.spigotConfig.monsterActivationRange;
-        final int waterActivationRange = world.spigotConfig.waterActivationRange;
-        final int flyingActivationRange = world.spigotConfig.flyingMonsterActivationRange;
-        final int villagerActivationRange = world.spigotConfig.villagerActivationRange;
+        final var activationRange = world.paperConfig().entities.activationRange;
+        final int miscActivationRange = activationRange.misc;
+        final int raiderActivationRange = activationRange.raiders;
+        final int animalActivationRange = activationRange.animals;
+        final int monsterActivationRange = activationRange.monsters;
+        final int waterActivationRange = activationRange.water;
+        final int flyingActivationRange = activationRange.flyingMonsters;
+        final int villagerActivationRange = activationRange.villagers;
 
-        world.wakeupInactiveRemainingAnimals = Math.min(world.wakeupInactiveRemainingAnimals + 1, world.spigotConfig.wakeUpInactiveAnimals);
-        world.wakeupInactiveRemainingVillagers = Math.min(world.wakeupInactiveRemainingVillagers + 1, world.spigotConfig.wakeUpInactiveVillagers);
-        world.wakeupInactiveRemainingMonsters = Math.min(world.wakeupInactiveRemainingMonsters + 1, world.spigotConfig.wakeUpInactiveMonsters);
-        world.wakeupInactiveRemainingFlying = Math.min(world.wakeupInactiveRemainingFlying + 1, world.spigotConfig.wakeUpInactiveFlying);
+        world.wakeupInactiveRemainingAnimals = Math.min(world.wakeupInactiveRemainingAnimals + 1, activationRange.wakeUpInactive.animalsMaxPerTick);
+        world.wakeupInactiveRemainingVillagers = Math.min(world.wakeupInactiveRemainingVillagers + 1, activationRange.wakeUpInactive.villagersMaxPerTick);
+        world.wakeupInactiveRemainingMonsters = Math.min(world.wakeupInactiveRemainingMonsters + 1, activationRange.wakeUpInactive.monstersMaxPerTick);
+        world.wakeupInactiveRemainingFlying = Math.min(world.wakeupInactiveRemainingFlying + 1, activationRange.wakeUpInactive.flyingMonstersMaxPerTick);
 
         int maxRange = Math.max(monsterActivationRange, animalActivationRange);
         maxRange = Math.max(maxRange, raiderActivationRange);
@@ -46,7 +47,7 @@ public final class EntityActivation {
         maxRange = Math.max(maxRange, flyingActivationRange);
         maxRange = Math.max(maxRange, waterActivationRange);
         maxRange = Math.max(maxRange, villagerActivationRange);
-        maxRange = Math.min((world.spigotConfig.simulationDistance << 4) - 8, maxRange);
+        maxRange = Math.min((world.paperConfig().chunks.simulationDistance.or(world.getServer().getPlayerList().getSimulationDistance()) << 4) - 8, maxRange);
 
         final double[] ranges = new double[ACTIVATION_TYPES.length];
         ranges[ActivationType.WATER.ordinal()] = waterActivationRange;
@@ -78,7 +79,7 @@ public final class EntityActivation {
         for (int i = 0; i < players.length; i++) {
             final ServerPlayer p = players[i];
             p.activatedTick = currentTick;
-            if (world.spigotConfig.ignoreSpectatorActivation && p.isSpectator()) {
+            if (activationRange.ignoreSpectators && p.isSpectator()) {
                 continue;
             }
             if (!world.purpurConfig.idleTimeoutTickNearbyEntities && p.isAfk()) {

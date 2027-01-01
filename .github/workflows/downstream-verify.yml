@@ -1,0 +1,46 @@
+name: Verify downstream
+on:
+  push:
+    branches: ['port/**', 'maintenance/**']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      revision:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Configure nested repositories
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - run: python3 -B -m unittest discover -s scripts/upstreams
+      - run: bash scripts/upstreams/verify.sh
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: diagnostics-${{ inputs.revision || github.sha }}
+          path: |
+            **/build/reports/tests/
+            **/*.rej
+      - uses: actions/upload-artifact@v7
+        with:
+          name: leafclip-${{ inputs.revision || github.sha }}
+          path: leaf-server/build/libs/leaf-leafclip-*.jar
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,60 @@
+name: Check upstreams
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Source key in sources.json (empty checks all)
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: upstream-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    outputs:
+      changes: ${{ steps.scan.outputs.changes }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: scan
+        env:
+          SOURCE: ${{ inputs.source }}
+        run: |
+          rc=0
+          python3 scripts/upstreams/sync.py scan ${SOURCE:+"$SOURCE"} > "$RUNNER_TEMP/changes" 2> "$RUNNER_TEMP/scan" || rc=$?
+          cat "$RUNNER_TEMP/scan" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "changes=$(cat "$RUNNER_TEMP/changes")" >> "$GITHUB_OUTPUT"
+          exit "$rc"
+  compare:
+    needs: scan
+    if: always() && needs.scan.outputs.changes != '' && needs.scan.outputs.changes != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include: ${{ fromJSON(needs.scan.outputs.changes) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/downstream-propose.yml
+    with:
+      source: ${{ matrix.name }}
+      revision: ${{ matrix.sha }}
+  headers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: bash scripts/checkUpstream.sh --verbose
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: source-comparisons
+          path: '*-compare-*.diff'
+          if-no-files-found: ignore

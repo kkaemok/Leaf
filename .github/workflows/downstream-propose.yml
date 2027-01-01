@@ -1,0 +1,61 @@
+name: Prepare upstream review
+on:
+  workflow_call:
+    inputs:
+      source:
+        type: string
+        required: true
+      revision:
+        type: string
+        required: true
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      commit: ${{ steps.propose.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: propose
+        env:
+          SOURCE: ${{ inputs.source }}
+          REVISION: ${{ inputs.revision }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE" =~ ^[a-z0-9_-]+$ && "$REVISION" =~ ^[a-f0-9]{40}$ ]]
+          branch="upstream/$SOURCE/$REVISION"
+          if git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+            echo "Existing review branch $branch left untouched." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python3 scripts/upstreams/sync.py prepare "$SOURCE" "$REVISION" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Review $SOURCE at $REVISION"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          gh pr create --repo "$GITHUB_REPOSITORY" --base "$GITHUB_REF_NAME" --head "$branch" --draft \
+            --title "Review $SOURCE at ${REVISION:0:12}" --body "$(cat <<BODY
+          ## Motivation
+          Review changes from $SOURCE at $REVISION.
+          ## Changes
+          Check inherited changes and configuration compatibility. Donor candidates need a manual port or a documented disposition before merge.
+          ## Testing
+          Pending. See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID for results.
+          ## Context
+          AI use: Both
+          BODY
+          )"
+  verify:
+    needs: propose
+    if: needs.propose.outputs.commit != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/downstream-verify.yml
+    with:
+      revision: ${{ needs.propose.outputs.commit }}

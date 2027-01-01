@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Geunyang <geunyanggecko@gmail.com>
+Date: Fri, 1 Jan 2027 18:13:05 +0900
+Subject: [PATCH] Route legacy anti-xray block materials through CraftBukkit
+
+
+diff --git a/src/main/java/org/bukkit/craftbukkit/legacy/MaterialRerouting.java b/src/main/java/org/bukkit/craftbukkit/legacy/MaterialRerouting.java
+index 5aef45292bf6def0ed50a763a60541c9ae455b2d..7d51935f1a88b9c58029aa839a5e5deffc4a89d4 100644
+--- a/src/main/java/org/bukkit/craftbukkit/legacy/MaterialRerouting.java
++++ b/src/main/java/org/bukkit/craftbukkit/legacy/MaterialRerouting.java
+@@ -126,6 +126,12 @@ public class MaterialRerouting {
+         return MaterialRerouting.transformFromBlockType(block.getType(), version);
+     }
+ 
++    // Leaf start - Raytrace AntiXray SDK integration
++    public static void callBlockChange(dev.imanity.antixray.sdk.AntiXrayAdapter adapter, World world, int x, int y, int z, Material material) {
++        adapter.callBlockChange(world, x, y, z, MaterialRerouting.transformToBlockType(material));
++    }
++    // Leaf end - Raytrace AntiXray SDK integration
++
+     public static void setType(Block block, Material type) {
+         block.setType(MaterialRerouting.transformToBlockType(type));
+     }

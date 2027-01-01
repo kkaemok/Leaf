@@ -1,0 +1,45 @@
+# Maintaining the Leaf downstream
+
+Work on a review branch with JDK 25, Python 3.11+, Bash and Git. Use a real Git clone and configure your Git identity for the nested repositories. Run commands below from the repository root. Always use a new checkout for patch application and verification. Applying can discard nested edits.
+
+## What the pins mean
+
+* The only Paperweight upstream is Paper. Its revision lives in `gradle.properties`. The two single-file patches turn Paper's Gradle files into the Leaf builds. The API, Paper server and Minecraft feature stacks are independent nested Git histories. Keep Leaf-owned classes in their existing source trees.
+* `sources.json` records Leaf's last integrated base and Purpur's last documented import. A donor's `observed` is a watch cursor only. It makes no claim about the revision Leaf used historically. A null cursor indicates unavailable history. Preserve the URLs and license notices even when a project disappears. The tracker follows default branches unless `branch` is set. Check for a branch move or history rewrite before accepting a new base.
+* Export the current inventory with `python3 -B scripts/upstreams/inventory.py > ../patches.csv`. A header can credit multiple projects or cite an issue or dependency. The original header and history are authoritative. Inspect `git log --follow -- path/to/patch` and the referenced commit. Never infer a license or a replacement from a matching subject.
+* Leaf's `scripts/checkUpstream.sh` checks individual source paths, including Lithium, VMP, C2ME and Carpet Fixes. Run it in a separate clean clone. Inspect every generated comparison and error. No metadata means no coverage by this scanner. Update the relevant SYNC SOURCE block in the applied commit message only after review. Preserve the track/exclude rules and licenses.
+
+## Review cycle
+
+1. Use `python3 scripts/upstreams/sync.py scan` (or append a source key) to compare remote heads. Read stderr for unavailable sources. Check a returned SHA against the project's branch and release. A new or restored source needs a reviewed starting point. For server forks inspect both the Minecraft version and the pinned Paper commit.
+2. In a clean clone of the downstream integration branch, run the following with the exact key and full SHA from the scan.
+
+   ```sh
+   git switch -c "review/$source/$sha"
+   python3 scripts/upstreams/sync.py prepare "$source" "$sha"
+   git diff --cached --stat
+   git diff --cached -- gradle.properties scripts/upstreams/sources.json
+   ```
+
+   The command rejects non-descendant revisions and missing or different Minecraft versions. For projects without server metadata, compare their recorded paths manually and document the mapping to this Minecraft version. Never waive this check by editing the version string.
+
+3. Paper updates change the build pin. Leaf updates apply a three-way diff from the recorded Leaf base. Check the separately reported changes to properties, CI and maintenance tooling. Manually port any required settings and keep the downstream Paper pin until reviewed. If Leaf moves to 26.4.1, use the **same** Leaf cursor. Resolve overlapping patch edits in applied sources, keeping downstream behavior. If a conflict interrupts prepare, the old cursor remains. Resolve each path, stage only reviewed files and record the incoming revision after the entire delta has been accounted for. Do not replace the branch with a new clone of Leaf.
+4. Purpur, Gale, Pufferfish and other donors produce a pending `candidate`. Inspect their commit range, Paper base, stable patch IDs, cited commits and Leaf's existing implementation. In particular compare the exclusions in the three Purpur import headers against separately owned patches. Matching IDs and commit prefixes are leads, and a shared Paper base only identifies inherited Paper code. Compare behavior, API contracts and configuration before deciding to skip an equivalent change. Record the reason, source URL, SHA, original author and license in the applied patch commit or review. After accounting for the entire range, remove `candidate` and advance `revision` for an integrated import or `observed` for monitoring. The verification job rejects pending candidates.
+5. Apply with `./gradlew applyAllPatches`. For conflicts inspect the failing repository's status and current patch. Commit fixes in the correct nested repository. For an interrupted mail patch use `git am --show-current-patch=diff`, stage resolved paths and use `git am --continue`. Do not skip it. For an existing feature on a fully applied stack, follow the fixup/autosquash procedure in AGENTS.md. Compare the count and subjects in `git log --reverse --format=%s file..HEAD` with the feature directory before ordinary edits.
+
+   | Applied repository | Regenerate from root |
+   | --- | --- |
+   | paper-api | `./gradlew rebuildPaperApiPatches` |
+   | paper-server | `./gradlew rebuildPaperServerPatches` |
+   | leaf-server/src/minecraft/java | `./gradlew rebuildMinecraftPatches` |
+   | leaf-api and leaf-server build.gradle.kts | `./gradlew rebuildPaperSingleFilePatches` |
+
+6. Inspect `git diff HEAD` for unexpected patch loss, ownership, attribution and ordering. Commit the root changes in logical units. In a second clean clone run `bash scripts/upstreams/verify.sh`. Require a clean regeneration, compilation, tests, Leaf suite and a new Leafclip JAR. Review test XML and server logs. Separately test a backed-up world, configuration migration, clients and plugins on isolated hardware before considering a merge.
+
+## Automation and permissions
+
+After review, the workflow files must be present on the default branch for scheduled and manual upstream checks. GitHub schedules run on that branch. A manual run targets the selected branch. Enable Actions and allow GitHub Actions to create pull requests in the fork settings. Require a human approving review, dismiss stale approvals and require the verification check via branch protection. No workflow approves, merges, publishes or deploys. Protect the default branch independently of the bot.
+
+The scan runs weekly on Monday at 04:23 UTC or via **Check upstreams**. Each changed source gets its own job. Incompatible versions and application conflicts fail before pushing. Inspect the run summary, prepare output, and source-comparisons artifact. A compatible candidate opens one draft PR per revision. The write job never executes the proposed build. Verification checks out the exact commit with read-only permissions because a bot push may not trigger another workflow. Existing review branches are left alone. If PR creation fails after push, open the draft from that branch and rerun verification manually. Close or supersede obsolete drafts explicitly. Always recheck after edits and after another upstream lands.
+
+Run `python3 -B -m unittest discover -s scripts/upstreams` for local fixtures. Run `bash scripts/upstreams/replay.sh` with full Leaf history to replay #1027 once cleanly and once with an intentional add/add conflict. Both must pass. These tests exercise Git and provenance handling only.

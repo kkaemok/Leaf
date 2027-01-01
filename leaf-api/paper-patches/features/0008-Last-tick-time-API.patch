@@ -48,10 +48,10 @@ index a144e4ad735296261983a5301da52ba26a3d0d4f..76b62866ab756aacab47a446256d09c3
       * @deprecated All methods on this class have been deprecated, see the individual methods for replacements.
       */
 diff --git a/src/main/java/org/bukkit/Server.java b/src/main/java/org/bukkit/Server.java
-index 27c18139f4c3b9291aee9fe38c96dfbe27105ec9..6ca85ad3d9fc55c686b631c6351d0956fb5f4616 100644
+index 17f7a6e9a890b4bd4d6eb6ecd89ccd69664e62c1..bb8197b19c3b90a7e468136febe34cf4c668a441 100644
 --- a/src/main/java/org/bukkit/Server.java
 +++ b/src/main/java/org/bukkit/Server.java
-@@ -2968,4 +2968,29 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+@@ -2969,4 +2969,29 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
      @Deprecated
      void clearBlockHighlights();
      // Purpur end - Debug Marker API

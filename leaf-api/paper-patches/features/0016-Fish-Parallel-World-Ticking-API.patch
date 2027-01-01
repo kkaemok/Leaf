@@ -16,10 +16,10 @@ With this approach only new methods are added into already existing Bukkit API, 
   get standarized.
 
 diff --git a/src/main/java/org/bukkit/Server.java b/src/main/java/org/bukkit/Server.java
-index 6ca85ad3d9fc55c686b631c6351d0956fb5f4616..cc579074f07a2a494cea4b684fcf4da8f6d1d191 100644
+index bb8197b19c3b90a7e468136febe34cf4c668a441..da9f07016dcae17b358c595cad1eaf30a90f8468 100644
 --- a/src/main/java/org/bukkit/Server.java
 +++ b/src/main/java/org/bukkit/Server.java
-@@ -2993,4 +2993,15 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+@@ -2994,4 +2994,15 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
       */
      long getLastTickOversleepTime();
      // Gale end - YAPFA - last tick time - API

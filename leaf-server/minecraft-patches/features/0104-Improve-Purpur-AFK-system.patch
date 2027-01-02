@@ -53,10 +53,10 @@ index 8e79fc02c1f9f5eefb79944c3672276b86dd6640..9d6868a133ab791ec9e8c3d54131b61f
              } else {
                  getBukkitEntity().setPlayerListName(prefix + scoreboardName + suffix, true);
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index 711a69c2b2245765114a45c445f1d7d8017abdd4..73502de1f67572131060a74e3979df0e65d3cf72 100644
+index 134e16bda0a8717ecc109dbed52c4f2e49f1ba71..55da43dd2c280b3e90f8ff5a164f18ff44d8449e 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -2543,6 +2543,7 @@ public class ServerGamePacketListenerImpl
+@@ -2544,6 +2544,7 @@ public class ServerGamePacketListenerImpl
  
      @Override
      public void handleChatCommand(final ServerboundChatCommandPacket packet) {
@@ -64,7 +64,7 @@ index 711a69c2b2245765114a45c445f1d7d8017abdd4..73502de1f67572131060a74e3979df0e
          this.tryHandleChat(packet.command(), true, () -> {
              // CraftBukkit start - SPIGOT-7346: Prevent disconnected players from executing commands
              if (this.player.hasDisconnected()) {
-@@ -2551,7 +2552,7 @@ public class ServerGamePacketListenerImpl
+@@ -2552,7 +2553,7 @@ public class ServerGamePacketListenerImpl
              // CraftBukkit end
              this.performUnsignedChatCommand(packet.command());
              this.detectCommandRateSpam(packet.command()); // Spigot - spam exclusions
@@ -73,7 +73,7 @@ index 711a69c2b2245765114a45c445f1d7d8017abdd4..73502de1f67572131060a74e3979df0e
      }
  
      // CraftBukkit start
-@@ -2584,6 +2585,7 @@ public class ServerGamePacketListenerImpl
+@@ -2585,6 +2586,7 @@ public class ServerGamePacketListenerImpl
      public void handleSignedChatCommand(final ServerboundChatCommandSignedPacket packet) {
          Optional<LastSeenMessages> unpackedLastSeen = this.unpackAndApplyLastSeen(packet.lastSeenMessages());
          if (!unpackedLastSeen.isEmpty()) {
@@ -81,7 +81,7 @@ index 711a69c2b2245765114a45c445f1d7d8017abdd4..73502de1f67572131060a74e3979df0e
              this.tryHandleChat(packet.command(), true, () -> {
                  // CraftBukkit start - SPIGOT-7346: Prevent disconnected players from executing commands
                  if (this.player.hasDisconnected()) {
-@@ -2592,7 +2594,7 @@ public class ServerGamePacketListenerImpl
+@@ -2593,7 +2595,7 @@ public class ServerGamePacketListenerImpl
                  // CraftBukkit end
                  this.performSignedChatCommand(packet, unpackedLastSeen.get());
                  this.detectCommandRateSpam(packet.command()); // Spigot - spam exclusions
@@ -90,7 +90,7 @@ index 711a69c2b2245765114a45c445f1d7d8017abdd4..73502de1f67572131060a74e3979df0e
          }
      }
  
-@@ -2697,11 +2699,16 @@ public class ServerGamePacketListenerImpl
+@@ -2698,11 +2700,16 @@ public class ServerGamePacketListenerImpl
      }
  
      private void tryHandleChat(final String message, final boolean isCommand, final Runnable chatHandler, final boolean sync) { // CraftBukkit
@@ -108,7 +108,7 @@ index 711a69c2b2245765114a45c445f1d7d8017abdd4..73502de1f67572131060a74e3979df0e
              this.player.resetLastActionTime();
              // CraftBukkit start
              if (sync) {
-@@ -2713,6 +2720,43 @@ public class ServerGamePacketListenerImpl
+@@ -2714,6 +2721,43 @@ public class ServerGamePacketListenerImpl
          }
      }
  

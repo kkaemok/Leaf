@@ -7,10 +7,10 @@ This Check is added in 1.17.x -> 1.18.x that updated by Mojang.
 By removing this check, it gives ability for hackers to use some modules of hack clients.
 
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index 6b7cb0cf53d4a32e37171eb9e24f5a15b1c4ce9a..711a69c2b2245765114a45c445f1d7d8017abdd4 100644
+index 0cb0d3ac101911bd7f42082e412907efafbfabc0..134e16bda0a8717ecc109dbed52c4f2e49f1ba71 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -2270,8 +2270,13 @@ public class ServerGamePacketListenerImpl
+@@ -2271,8 +2271,13 @@ public class ServerGamePacketListenerImpl
                  BlockPos pos = blockHit.getBlockPos();
                  if (this.player.isWithinBlockInteractionRange(pos, 1.0)) {
                      Vec3 distance = location.subtract(Vec3.atCenterOf(pos));

@@ -22,10 +22,10 @@ you to easily disable books, should you want to preemptively remove this
 functionality before additional exploits are found.
 
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index 768584b917809f8574c84d07c4d0c3fee3496226..e1e1f7261c912af2344f2c01b6ede24d25b94cf9 100644
+index 384e8036b851c19db8a413106fa512baa3377d87..19723ad9168f2eb180cd0393f4c3e5962312b68e 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -1372,6 +1372,12 @@ public class ServerGamePacketListenerImpl
+@@ -1373,6 +1373,12 @@ public class ServerGamePacketListenerImpl
  
      @Override
      public void handleEditBook(final ServerboundEditBookPacket packet) {

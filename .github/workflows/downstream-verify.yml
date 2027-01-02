@@ -1,7 +1,7 @@
 name: Verify downstream
 on:
   push:
-    branches: ['port/**', 'maintenance/**', 'fix/baseline-tests']
+    branches: ['integration/26.4.1', 'port/**', 'maintenance/**', 'fix/baseline-tests']
   pull_request:
   workflow_dispatch:
   workflow_call:

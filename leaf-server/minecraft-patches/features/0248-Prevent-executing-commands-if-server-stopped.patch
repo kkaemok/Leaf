@@ -10,10 +10,10 @@ It's a kind of weird race condition, not sure what causes it,
 so just add a `isStopped` check, like the check under `handleChat`
 
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index 222dd482eeb7fdc61311034de1c5eaa31af07d04..ebfe1cfe357f75be65c9a85816ca77985578cb1b 100644
+index 90a740151d8e0c2d94385c98ccc0878d945f966f..868f71dcca1cdd679fb5f1ef3b3899f18e8c1fec 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -2541,7 +2541,7 @@ public class ServerGamePacketListenerImpl
+@@ -2542,7 +2542,7 @@ public class ServerGamePacketListenerImpl
          final boolean isAfkCommandCooldown = this.performAfkCooldown(packet.command()); // Leaf - Improve Purpur AFK system
          this.tryHandleChat(packet.command(), true, () -> {
              // CraftBukkit start - SPIGOT-7346: Prevent disconnected players from executing commands
@@ -22,7 +22,7 @@ index 222dd482eeb7fdc61311034de1c5eaa31af07d04..ebfe1cfe357f75be65c9a85816ca7798
                  return;
              }
              // CraftBukkit end
-@@ -2583,7 +2583,7 @@ public class ServerGamePacketListenerImpl
+@@ -2584,7 +2584,7 @@ public class ServerGamePacketListenerImpl
              final boolean isAfkCommandCooldown = this.performAfkCooldown(packet.command()); // Leaf - Improve Purpur AFK system
              this.tryHandleChat(packet.command(), true, () -> {
                  // CraftBukkit start - SPIGOT-7346: Prevent disconnected players from executing commands

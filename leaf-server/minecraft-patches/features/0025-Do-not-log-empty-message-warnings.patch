@@ -7,10 +7,10 @@ License: GPL-3.0-only (https://www.gnu.org/licenses/gpl-3.0.html)
 Gale - https://galemc.org
 
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index 7289dd9cd6278adbf09e947cac822a1828e18c5f..fdea820397e558cb0b26b8f637ab284c3163343d 100644
+index f631316c69e65bad7da6057fc0ffd03b442807cd..a1ed7eea667872caedad222e3c6acd61df7ae807 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -2778,7 +2778,7 @@ public class ServerGamePacketListenerImpl
+@@ -2779,7 +2779,7 @@ public class ServerGamePacketListenerImpl
          // CraftBukkit start
          String rawMessage = message.signedContent();
          if (rawMessage.isEmpty()) {

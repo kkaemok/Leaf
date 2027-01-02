@@ -51,6 +51,33 @@ class SyncTest(unittest.TestCase):
         self.assertEqual(Path("feature").read_text(), "after\n")
         self.assertEqual(self.sources["leaf"]["revision"], self.new)
 
+    def test_shared_rename_and_new_upstream_change(self):
+        # Both ports independently renamed the same file and kept identical contents.
+        for repo in (self.upstream, Path.cwd()):
+            (repo / "feature").rename(repo / "renamed")
+            (repo / "renamed").write_text("after\n")
+            sync.git("-C", str(repo), "add", "--all")
+            sync.git("-C", str(repo), "commit", "-qm", "shared rename")
+        (self.upstream / "addition").write_text("upstream\n")
+        sync.git("-C", str(self.upstream), "add", "addition")
+        sync.git("-C", str(self.upstream), "commit", "-qm", "addition")
+        revision = sync.latest(self.sources["leaf"])
+        sync.prepare("leaf", revision, self.sources)
+        self.assertEqual(Path("renamed").read_text(), "after\n")
+        self.assertFalse(Path("feature").exists())
+        self.assertEqual(Path("addition").read_text(), "upstream\n")
+        self.assertEqual(self.sources["leaf"]["revision"], revision)
+
+    def test_upstream_deletion_conflicts_with_local_edit(self):
+        Path("feature").write_text("local\n")
+        self.commit()
+        sync.git("-C", str(self.upstream), "rm", "-q", "feature")
+        sync.git("-C", str(self.upstream), "commit", "-qm", "delete")
+        with self.assertRaises(subprocess.CalledProcessError):
+            sync.prepare("leaf", sync.latest(self.sources["leaf"]), self.sources)
+        self.assertEqual(self.sources["leaf"]["revision"], self.old)
+        self.assertIn("local", Path("feature").read_text())
+
     def test_conflict_keeps_old_pin(self):
         Path("feature").write_text("independent\n")
         self.commit()

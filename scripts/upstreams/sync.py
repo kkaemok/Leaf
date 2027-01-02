@@ -91,6 +91,25 @@ def inheritance(old, new):
             print(f"Previously cited commit prefix (verify repository): {commit}")
 
 
+def leaf_delta(old, new):
+    # A version port may already have performed the same deletes and renames.
+    # Compare tree entries, including their modes. Treat each side of a rename
+    # independently so a changed local source still triggers a delete conflict.
+    def changed(base):
+        paths = git("diff", "--no-renames", "--name-only", "-z", base, new, "--", ".",
+                    ":(exclude).github/workflows/**", ":(exclude)gradle.properties",
+                    ":(exclude)scripts/upstreams/**")
+        return set(paths.split(b"\0")) - {b""}
+
+    incoming = changed(old)
+    pending = incoming & changed("HEAD")
+    print(f"Leaf paths already identical: {len(incoming - pending)} of {len(incoming)}")
+    if not pending:
+        return b""
+    return git("--literal-pathspecs", "diff", "--no-renames", "--binary", "--full-index",
+               old, new, "--", *map(os.fsdecode, sorted(pending)))
+
+
 def prepare(name, new, sources):
     source = sources[name]
     old = revision(name, source)
@@ -124,9 +143,7 @@ def prepare(name, new, sources):
         return
     if name == "leaf":
         # Replay Leaf's delta only. Downstream owns Paper selection and CI.
-        diff = git("diff", "--binary", "--full-index", old, new, "--", ".",
-                   ":(exclude).github/workflows/**", ":(exclude)gradle.properties",
-                   ":(exclude)scripts/upstreams/**")
+        diff = leaf_delta(old, new)
         if diff:
             git("apply", "--3way", "--index", "-", data=diff)
         print("Review separately:", git("diff", "--stat", old, new, "--",

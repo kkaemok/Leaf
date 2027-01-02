@@ -76,3 +76,7 @@ Six original hooks have archived copies under `leaf-archived-patches/removed/26.
 | Minecraft 0290 | EntityFluidInteraction now keeps a reusable accumulator per fluid tracker. It no longer allocates the tag-keyed map. The retired two-fluid helper is archived alongside this patch. |
 
 These are source comparisons. Check the affected behavior after every upstream change. In particular, 26.4 stores per-block biome values in chunk sections. The optional Leaf lookup uses loaded chunk data before falling back to the normal resolver. A 26.3 cache keyed by quart coordinates cannot represent those per-block values. Review configuration migrations against Paper's legacy Spigot and Bukkit import code. Use copies of worlds and preserve the original installation for rollback.
+
+### Shared changes during a version upgrade
+
+For Leaf, preparation compares each path changed since the recorded base with the incoming Git tree. Identical paths, including deletions already performed downstream, need no further application. The two sides of a rename are compared separately. A downstream edit to a file removed upstream still requires resolution. Inspect all reported excluded paths and the staged diff before accepting the new cursor. The 26.4.1 replay in `replay.sh` uses a synthetic descendant of the actual Leaf baseline, the initial port's patch trees and independent file changes. It checks that the shared changes converge while downstream files and tooling survive. Run the full build for the proposed integration as well.

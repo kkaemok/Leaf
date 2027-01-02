@@ -1771,7 +1771,7 @@ index 3fdc1a27a72375054e5b02c4be8a24ed2a54f41e..cc347e10689b98b2e0689c6f74353321
          DefaultPermissions.registerPermission(CommandPermissions.PREFIX + "defaultgamemode", "Allows the user to change the default gamemode of the server", PermissionDefault.OP, commands);
          DefaultPermissions.registerPermission(CommandPermissions.PREFIX + "seed", "Allows the user to view the seed of the world", PermissionDefault.OP, commands);
 diff --git a/src/main/resources/log4j2.xml b/src/main/resources/log4j2.xml
-index 60c6c83721075b443c0bee0389094fe92c4b3072..5dee55343b6949e9fae4133bb813f4e5a1bf756f 100644
+index 60c6c83721075b443c0bee0389094fe92c4b3072..e0958b37a160dc57ecab7186b039dde345fc3335 100644
 --- a/src/main/resources/log4j2.xml
 +++ b/src/main/resources/log4j2.xml
 @@ -2,7 +2,16 @@
@@ -1781,12 +1781,12 @@ index 60c6c83721075b443c0bee0389094fe92c4b3072..5dee55343b6949e9fae4133bb813f4e5
 -            <PatternLayout pattern="[%d{HH:mm:ss} %level]: %msg{nolookups}%n" />
 +            <!-- Purpur start - copied from TerminalConsole -->
 +            <PatternLayout>
-+                <LoggerNamePatternSelector defaultPattern="%highlightGUIError{[%d{HH:mm:ss} %level]: [%logger] %stripAnsi{%msg}%n%xEx{full}}">
++                <PearlLoggerNamePatternSelector defaultPattern="%highlightGUIError{[%d{HH:mm:ss} %level]: [%logger] %pearlStripAnsi{%msg}%n%xEx{full}}">
 +                    <!-- Log root, Minecraft, Mojang and Bukkit loggers without prefix -->
 +                    <!-- Disable prefix for various plugins that bypass the plugin logger -->
 +                    <PatternMatch key=",net.minecraft.,Minecraft,com.mojang.,com.sk89q.,ru.tehkode.,Minecraft.AWE"
-+                                  pattern="%highlightGUIError{[%d{HH:mm:ss} %level]: %stripAnsi{%msg}%n%xEx{full}}" />
-+                </LoggerNamePatternSelector>
++                                  pattern="%highlightGUIError{[%d{HH:mm:ss} %level]: %pearlStripAnsi{%msg}%n%xEx{full}}" />
++                </PearlLoggerNamePatternSelector>
 +            </PatternLayout>
 +            <!-- Purpur end -->
          </Queue>
